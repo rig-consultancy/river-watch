@@ -25,8 +25,15 @@ tests/                      uv run pytest: calculations and the published data
 ```
 
 - **Imagery:** Sentinel-2 L2A (10 m, every ~5 days), free via Microsoft Planetary Computer.
-- **Clouds:** scenes with more than 40% cloud are skipped; remaining cloud and shadow pixels are
-  masked using the scene classification layer. Dates where under 60% of the river is visible are skipped.
+- **Clouds:** images whose whole tile (~110 km across) is more than 80% cloudy are skipped (40% from
+  15 June to 30 September); cloud and shadow pixels over the water are masked using the scene
+  classification layer, dates where under 60% of the river is visible are skipped, and the quality
+  filter sets aside cloud-affected readings. The tile limit was 40% all year until Dec 2026, which
+  threw away images clear over Pune, such as 29 Nov 2026. Raising it added 120 dry-season images
+  across the six water bodies since 2017 (28 then set aside by the quality filter), as steady as the
+  rest: the typical gap from neighbouring readings was 1.2× the old images' gap, and 16% of the new
+  images jumped more than 3× it, against 17% of the old. Monsoon extras were twice as noisy and caused false lake alerts, so the monsoon
+  keeps 40%.
 - **Hyacinth:** the covered share of each river pixel (`cover_fraction` in run.py). A 10 m pixel
   part-covered by a mat mixes the mat's reflectance with the water's, linearly; with the river's
   own dense-mat NDVI (`mat_ndvi`, per river), that day's open-water NDVI and the assumed brightness

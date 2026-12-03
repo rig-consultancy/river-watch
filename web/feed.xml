@@ -8,6 +8,13 @@
   <updated>2026-11-24T00:00:00Z</updated>
   <author><name>River Watch</name></author>
   <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/spread/65/2026-11-24</id>
+    <title>Indrayani (Dehu-Alandi), Near Sule gaon: weed spread (29.0% → 64.1%)</title>
+    <updated>2026-11-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=66"/>
+    <summary>weed spread (29.0% → 64.1%) (2026-11-14 to 2026-11-24). इंद्रायणी (देहू-आळंदी), सुळे गाव जवळ: जलपर्णी वाढली (29.0% → 64.1%).</summary>
+  </entry>
+  <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/cleanup/30/2026-11-24</id>
     <title>Indrayani (Dehu-Alandi), Near More Wasti: probable clean-up (11.7% → 0.1%)</title>
     <updated>2026-11-24T00:00:00Z</updated>
@@ -71,11 +78,25 @@
     <summary>weed above 15% (12.4% → 27.3%) (2026-10-30 to 2026-11-04). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी 15% पेक्षा जास्त (12.4% → 27.3%).</summary>
   </entry>
   <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/cleanup/47/2026-11-04</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: probable clean-up (26.8% → 9.3%)</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=48"/>
+    <summary>probable clean-up (26.8% → 9.3%) (2026-10-25 to 2026-11-04). खडकवासला जलाशय, संगरूण जवळ: संभाव्य स्वच्छता (26.8% → 9.3%).</summary>
+  </entry>
+  <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/pashan-lake/spread/11/2026-11-04</id>
     <title>Pashan Lake, Near Ramnagar Colony: weed spread (4.2% → 81.1%)</title>
     <updated>2026-11-04T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=pashan-lake&amp;stretch=12"/>
     <summary>weed spread (4.2% → 81.1%) (2026-10-30 to 2026-11-04). पाषाण तलाव, रामनगर कॉलनी जवळ: जलपर्णी वाढली (4.2% → 81.1%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/pashan-lake/above/5/2026-11-04</id>
+    <title>Pashan Lake, Near Pashan: weed above 15% (0.1% → 27.2%)</title>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=pashan-lake&amp;stretch=6"/>
+    <summary>weed above 15% (0.1% → 27.2%) (2026-10-30 to 2026-11-04). पाषाण तलाव, पाषाण जवळ: जलपर्णी 15% पेक्षा जास्त (0.1% → 27.2%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/spread/6/2026-11-04</id>
@@ -121,38 +142,52 @@
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/above/56/2026-10-25</id>
-    <title>Khadakwasla Reservoir, Near Wasavewadi: weed above 15% (9.0% → 17.7%)</title>
+    <title>Khadakwasla Reservoir, Near Wasavewadi: weed above 15% (12.1% → 17.7%)</title>
     <updated>2026-10-25T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=57"/>
-    <summary>weed above 15% (9.0% → 17.7%) (2026-10-20 to 2026-10-25). खडकवासला जलाशय, Wasavewadi जवळ: जलपर्णी 15% पेक्षा जास्त (9.0% → 17.7%).</summary>
-  </entry>
-  <entry>
-    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/55/2026-10-25</id>
-    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (20.4% → 37.4%)</title>
-    <updated>2026-10-25T00:00:00Z</updated>
-    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=56"/>
-    <summary>weed spread (20.4% → 37.4%) (2026-10-20 to 2026-10-25). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (20.4% → 37.4%).</summary>
+    <summary>weed above 15% (12.1% → 17.7%) (2026-10-22 to 2026-10-25). खडकवासला जलाशय, Wasavewadi जवळ: जलपर्णी 15% पेक्षा जास्त (12.1% → 17.7%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/above/54/2026-10-25</id>
-    <title>Khadakwasla Reservoir, Near Sonapur: weed above 15% (8.6% → 16.2%)</title>
+    <title>Khadakwasla Reservoir, Near Sonapur: weed above 15% (13.0% → 16.2%)</title>
     <updated>2026-10-25T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=55"/>
-    <summary>weed above 15% (8.6% → 16.2%) (2026-10-20 to 2026-10-25). खडकवासला जलाशय, सोनपूर जवळ: जलपर्णी 15% पेक्षा जास्त (8.6% → 16.2%).</summary>
+    <summary>weed above 15% (13.0% → 16.2%) (2026-10-22 to 2026-10-25). खडकवासला जलाशय, सोनपूर जवळ: जलपर्णी 15% पेक्षा जास्त (13.0% → 16.2%).</summary>
   </entry>
   <entry>
-    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/38/2026-10-25</id>
-    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (39.2% → 58.3%)</title>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/47/2026-10-25</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (14.6% → 26.8%)</title>
     <updated>2026-10-25T00:00:00Z</updated>
-    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=39"/>
-    <summary>weed spread (39.2% → 58.3%) (2026-10-20 to 2026-10-25). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (39.2% → 58.3%).</summary>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=48"/>
+    <summary>weed spread (14.6% → 26.8%) (2026-10-22 to 2026-10-25). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (14.6% → 26.8%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/spread/3/2026-10-25</id>
-    <title>Katraj Lakes, Near Katraj: weed spread (14.3% → 51.6%)</title>
+    <title>Katraj Lakes, Near Katraj: weed spread (20.8% → 51.6%)</title>
     <updated>2026-10-25T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=katraj-lakes&amp;stretch=4"/>
-    <summary>weed spread (14.3% → 51.6%) (2026-10-20 to 2026-10-25). कात्रज तलाव, कात्रज जवळ: जलपर्णी वाढली (14.3% → 51.6%).</summary>
+    <summary>weed spread (20.8% → 51.6%) (2026-10-22 to 2026-10-25). कात्रज तलाव, कात्रज जवळ: जलपर्णी वाढली (20.8% → 51.6%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/55/2026-10-22</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (20.4% → 31.4%)</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=56"/>
+    <summary>weed spread (20.4% → 31.4%) (2026-10-20 to 2026-10-22). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (20.4% → 31.4%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/above/46/2026-10-22</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: weed above 15% (10.7% → 18.8%)</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=47"/>
+    <summary>weed above 15% (10.7% → 18.8%) (2026-10-20 to 2026-10-22). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी 15% पेक्षा जास्त (10.7% → 18.8%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/38/2026-10-22</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (39.2% → 50.4%)</title>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=39"/>
+    <summary>weed spread (39.2% → 50.4%) (2026-10-20 to 2026-10-22). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (39.2% → 50.4%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/spread/7/2026-10-20</id>
@@ -216,5 +251,12 @@
     <updated>2026-10-05T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=katraj-lakes&amp;stretch=8"/>
     <summary>weed spread (16.3% → 34.3%) (2026-10-02 to 2026-10-05). कात्रज तलाव, कात्रज जवळ: जलपर्णी वाढली (16.3% → 34.3%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/above/3/2026-10-05</id>
+    <title>Katraj Lakes, Near Katraj: weed above 15% (12.1% → 18.6%)</title>
+    <updated>2026-10-05T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=katraj-lakes&amp;stretch=4"/>
+    <summary>weed above 15% (12.1% → 18.6%) (2026-10-02 to 2026-10-05). कात्रज तलाव, कात्रज जवळ: जलपर्णी 15% पेक्षा जास्त (12.1% → 18.6%).</summary>
   </entry>
 </feed>

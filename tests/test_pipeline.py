@@ -312,3 +312,14 @@ def test_season_forecast_take_off_peak_and_error():
     assert abs(s["start_day"] - (date(2018, 1, 15) - date(2017, 10, 1)).days) <= 10
     assert s["start_error_days"] <= 10 and s["peak_pct"] == 30.0
     assert s["current"] is None or s["current"]["season"] == 2023
+
+
+def test_tile_cloud_limit_is_stricter_in_the_monsoon():
+    from datetime import date
+    from sources import tile_cloud_ok
+    det = {"max_scene_cloud": 80, "max_scene_cloud_monsoon": 40}
+    assert tile_cloud_ok(date(2026, 11, 29), 47, det)       # dry season: a cloudy tile can be clear over Pune
+    assert not tile_cloud_ok(date(2026, 11, 29), 85, det)
+    assert not tile_cloud_ok(date(2026, 7, 10), 47, det)    # monsoon: extras proved noisy
+    assert tile_cloud_ok(date(2026, 6, 14), 47, det)        # monsoon window starts 15 Jun
+    assert tile_cloud_ok(date(2026, 7, 10), 30, {"max_scene_cloud": 40})

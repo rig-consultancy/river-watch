@@ -54,7 +54,10 @@ rivers:
 
 # Detection thresholds (Sentinel-2 L2A surface reflectance).
 detection:
-  max_scene_cloud: 40        # skip scenes with more cloud than this (%)
+  max_scene_cloud: 80        # skip images whose whole tile (~110 km) is cloudier than this (%); clouds over
+                             # the water itself are masked pixel by pixel, min_valid_fraction and the
+                             # quality filter decide the rest (40 threw away usable dry-season images)
+  max_scene_cloud_monsoon: 40  # 15 Jun-30 Sep: extra images from cloudier tiles were twice as noisy
   min_valid_fraction: 0.6    # skip dates where < 60% of river pixels are cloud-free
   hyacinth_ndvi: 0.30        # floating vegetation on water
   turbid_ndti: 0.05          # (red - green) / (red + green) on open water; higher = muddier

@@ -97,6 +97,14 @@ def landsat_indices(item, tf, w, h, mask):
     return out
 
 
+def tile_cloud_ok(d: date, cloud: float, det) -> bool:
+    """Whether an image's whole-tile cloud (%) is low enough to read it. Outside the monsoon a
+    cloudy tile can still be clear over Pune (masked pixel by pixel); in the monsoon (15 Jun-30 Sep)
+    extra images from cloudy tiles proved noisy, so the stricter max_scene_cloud_monsoon applies."""
+    monsoon = (6, 15) <= (d.month, d.day) <= (9, 30)
+    return cloud < det.get("max_scene_cloud_monsoon", det["max_scene_cloud"]) if monsoon else cloud < det["max_scene_cloud"]
+
+
 def search(river, since: date, until: date, det):
     """Sentinel-2 images by day: from Planetary Computer, plus any day only Earth Search has (it
     publishes some images sooner), or all from Earth Search when Planetary Computer is down."""
@@ -107,7 +115,8 @@ def search(river, since: date, until: date, det):
                            query={"eo:cloud_cover": {"lt": det["max_scene_cloud"]}}).item_collection()
         by_day = defaultdict(list)
         for it in items:
-            by_day[it.datetime.date().isoformat()].append(it)
+            if tile_cloud_ok(it.datetime.date(), it.properties.get("eo:cloud_cover", 0), det):
+                by_day[it.datetime.date().isoformat()].append(it)
         return by_day
 
     found, failed = {}, []
