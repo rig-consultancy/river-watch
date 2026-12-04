@@ -5,8 +5,22 @@
   <subtitle>Weed above the alert level, sudden spread and probable clean-ups on Pune's rivers, from Sentinel-2</subtitle>
   <link href="https://rig-consultancy.github.io/river-watch/"/>
   <link rel="self" href="https://rig-consultancy.github.io/river-watch/feed.xml"/>
-  <updated>2026-11-24T00:00:00Z</updated>
+  <updated>2026-11-29T00:00:00Z</updated>
   <author><name>River Watch</name></author>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/spread/65/2026-11-29</id>
+    <title>Indrayani (Dehu-Alandi), Near Sule gaon: weed spread (64.1% → 84.5%)</title>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=66"/>
+    <summary>weed spread (64.1% → 84.5%) (2026-11-24 to 2026-11-29). इंद्रायणी (देहू-आळंदी), सुळे गाव जवळ: जलपर्णी वाढली (64.1% → 84.5%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/cleanup/55/2026-11-29</id>
+    <title>Indrayani (Dehu-Alandi), Near Alandi: probable clean-up (99.9% → 0.0%)</title>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=56"/>
+    <summary>probable clean-up (99.9% → 0.0%) (2026-11-24 to 2026-11-29). इंद्रायणी (देहू-आळंदी), आळंदी जवळ: संभाव्य स्वच्छता (99.9% → 0.0%).</summary>
+  </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/spread/65/2026-11-24</id>
     <title>Indrayani (Dehu-Alandi), Near Sule gaon: weed spread (29.0% → 64.1%)</title>
@@ -20,6 +34,13 @@
     <updated>2026-11-24T00:00:00Z</updated>
     <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=31"/>
     <summary>probable clean-up (11.7% → 0.1%) (2026-11-14 to 2026-11-24). इंद्रायणी (देहू-आळंदी), मोरे वसती जवळ: संभाव्य स्वच्छता (11.7% → 0.1%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/khadakwasla-reservoir/spread/38/2026-11-24</id>
+    <title>Khadakwasla Reservoir, Near Sangrun: weed spread (30.1% → 45.8%)</title>
+    <updated>2026-11-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=khadakwasla-reservoir&amp;stretch=39"/>
+    <summary>weed spread (30.1% → 45.8%) (2026-11-14 to 2026-11-24). खडकवासला जलाशय, संगरूण जवळ: जलपर्णी वाढली (30.1% → 45.8%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/above/65/2026-11-14</id>
