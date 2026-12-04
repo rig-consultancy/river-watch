@@ -917,6 +917,7 @@ function drawStatus() {
   const gap = (current.gap_fill || []).at(-1);
   $("meta").textContent = t("meta", { date: fmtDate(current.latest_date), n: nf(current.series.length, 0) }) +
     (gap ? " · " + t("meta_landsat", { date: fmtDate(gap.date) }) : "") +
+    (status?.cloudy?.[current.river.id] ? " · " + t("meta_cloudy", { date: fmtDate(status.cloudy[current.river.id]) }) : "") +
     (status?.checked ? " · " + t("checked", { ago: ago(status.checked) }) : "");
   const age = Math.floor((Date.now() - toT(current.latest_date)) / dayMs), month = new Date().getMonth() + 1;
   const checkedH = status?.checked ? (Date.now() - new Date(status.checked).getTime()) / 36e5 : null;

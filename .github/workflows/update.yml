@@ -113,9 +113,17 @@ jobs:
           import json, datetime
           from pathlib import Path
           idx = json.loads(Path("web/data/index.json").read_text())
+          # Newer satellite passes that were too cloudy over the water, so the page can say why its
+          # latest image is older than the last check.
+          cloudy = {}
+          for r in idx["rivers"]:
+              h = Path(f"data/history/{r['id']}.json")
+              later = [d for d in json.loads(h.read_text())["skipped"] if d > r["latest_date"]] if h.exists() else []
+              if later:
+                  cloudy[r["id"]] = max(later)
           Path("web/status.json").write_text(json.dumps({
               "checked": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
-              "rivers": {r["id"]: r["latest_date"] for r in idx["rivers"]}}))
+              "rivers": {r["id"]: r["latest_date"] for r in idx["rivers"]}, "cloudy": cloudy}))
           PY
 
       - uses: actions/upload-pages-artifact@v5
