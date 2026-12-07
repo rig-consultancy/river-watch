@@ -146,6 +146,8 @@ tests/                      uv run pytest: calculations and the published data
   Pawana: half; it is about 22 m wide in the images), the dashboard says to rely on river-wide figures.
 - **Installable app:** `manifest.webmanifest`, icons and `sw.js` let phones install the dashboard;
   pages and the last data are kept (network first), so it opens offline with a note saying so.
+- **Visitor count:** `web/count.js` counts visits with GoatCounter (free, no cookies, no personal
+  data) once its site code is set there, and shows the total under the dashboard.
 - **Lakes and reservoirs:** Khadakwasla Reservoir, Pashan Lake and Katraj Lakes (`kind: lake` in the
   config). The OSM outline (`osm_ids`, fetched by `fetch_rivers.py`) is cut into square zones of
   `zone_m` (500 m for Khadakwasla, 150 m for the small lakes) instead of 500 m stretches; the water
