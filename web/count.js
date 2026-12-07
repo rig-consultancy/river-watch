@@ -20,7 +20,7 @@
     if (total == null) return;
     const mr = document.documentElement.lang === "mr";
     const n = new Intl.NumberFormat(mr ? "mr-IN" : "en-IN").format(total);
-    el.textContent = mr ? `या संकेतस्थळाला ${n} भेटी` : `${n} visits to this site`;
+    el.textContent = mr ? `या संकेतस्थळाला ${n} ${total === 1 ? "भेट" : "भेटी"}` : `${n} ${total === 1 ? "visit" : "visits"} to this site`;
     el.hidden = false;
   };
   fetch(`${base}/counter/TOTAL.json`)
