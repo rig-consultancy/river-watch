@@ -4,7 +4,7 @@
 // switches counting off. The total shown in an element with id "visits" needs "Allow adding visitor
 // counts on your website" ticked in GoatCounter's settings; without it the line stays hidden.
 (() => {
-  const SITE = "";
+  const SITE = "riverwatch";
   if (!SITE) return;
   const base = `https://${SITE}.goatcounter.com`;
   const s = document.createElement("script");
