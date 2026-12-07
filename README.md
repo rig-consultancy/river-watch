@@ -148,6 +148,17 @@ tests/                      uv run pytest: calculations and the published data
   pages and the last data are kept (network first), so it opens offline with a note saying so.
 - **Visitor count:** `web/count.js` counts visits with GoatCounter (free, no cookies, no personal
   data) as riverwatch.goatcounter.com, and shows the total under the dashboard.
+- **Before/after photos:** a stretch's panel shows its latest clean-up, sharp drop or alert as two
+  true-colour Sentinel-2 photos side by side (Planetary Computer's free tiler), the stretch outlined;
+  picking an alert or a clean-up row shows that one. The ward report shows its two latest clean-ups.
+- **Share card:** "Share" draws a picture of what is on screen (stretch, ward, area or river: latest
+  figure, 30-day change, last 12 months) for WhatsApp, through the phone's share sheet, or a preview
+  with download and WhatsApp buttons on a computer.
+- **Embed box:** `embed.html?river=<id>&lang=` is a small live card for other websites; the data table
+  gives the iframe code, with a citation line and downloads of clean-ups (CSV) and stretches (GeoJSON).
+- **Ward timeline:** the ward report lists the last 12 months' alerts, clean-ups and regrowth in order.
+- **Feature use:** shares, downloads, embed-code copies, before/after views and ward-report prints are
+  counted as GoatCounter events (no personal data), to see what people use.
 - **Lakes and reservoirs:** Khadakwasla Reservoir, Pashan Lake and Katraj Lakes (`kind: lake` in the
   config). The OSM outline (`osm_ids`, fetched by `fetch_rivers.py`) is cut into square zones of
   `zone_m` (500 m for Khadakwasla, 150 m for the small lakes) instead of 500 m stretches; the water

@@ -11,6 +11,8 @@ const isoLocal = (t) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const dayMs = 864e5;
+// Count a feature being used (GoatCounter event, see count.js); nothing when counting is off.
+const rwEvent = (name) => { try { window.goatcounter?.count?.({ path: name, title: name, event: true }); } catch { /* blocked */ } };
 const toT = (d) => new Date(d + "T00:00:00").getTime();
 
 let map, segLayer, riverLine, pendingFit = false, baseLayers = {}, current, riverIndex, idx = 0, playTimer = null, listMode = "worst", selected = null;
@@ -146,6 +148,7 @@ function cleanupFact(p) {
   const ev = (current.cleanup_events || []).filter((e) => e.segment === p.id).sort((a, b) => (a.to < b.to ? 1 : -1));
   if (!ev.length) return "";
   const rows = ev.slice(0, 5).map((e) => `<span class="conf-why">${fmtDate(e.to)}: ${nf(e.before)}% → ${nf(e.after)}% · ${t(`cause_${e.cause}`)}` +
+    (sceneOn(e.from) && sceneOn(e.to) ? ` · <button type="button" class="linkish" data-pair="${e.from}|${e.to}">${t("pair_btn")}</button>` : "") +
     (e.confirmed_cleanup ? ` · <strong>${t("confirmed_cleanup")}</strong>` : "") +
     (e.regrowth_days != null ? ` · ${t("r_regrew", { n: nf(e.regrowth_days, 0) })}` : "") + "</span>").join("");
   return `<div><dt>${t("f_drops", { n: nf(ev.length, 0) })}</dt><dd>${rows}</dd></div>`;
@@ -174,10 +177,14 @@ const pointsOf = (g) => partsOf(g).flat();
 
 // The Sentinel-2 photo behind a date, cropped around a stretch (Planetary Computer's free tiler).
 const sceneOn = (d) => current.series.find((s) => s.date === d)?.scene;
-function photoUrl(scene, f, padDeg = 0.006) {
+// The photo's corners [west, south, east, north], rounded as sent, so an outline can be drawn on it.
+function photoBox(f, padDeg = 0.006) {
   const pts = pointsOf(f.geometry), xs = pts.map((c) => c[0]), ys = pts.map((c) => c[1]);
-  const bb = [Math.min(...xs) - padDeg, Math.min(...ys) - padDeg, Math.max(...xs) + padDeg, Math.max(...ys) + padDeg]
-    .map((v) => v.toFixed(4)).join(",");
+  return [Math.min(...xs) - padDeg, Math.min(...ys) - padDeg, Math.max(...xs) + padDeg, Math.max(...ys) + padDeg]
+    .map((v) => +v.toFixed(4));
+}
+function photoUrl(scene, f, padDeg = 0.006) {
+  const bb = photoBox(f, padDeg).join(",");
   return `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${bb}.png?collection=sentinel-2-l2a` +
     `&item=${scene}&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0&max_size=512&color_formula=Gamma%20RGB%201.6%20Saturation%201.2`;
 }
@@ -186,6 +193,37 @@ function esaUrl(f, d) {
   const pts = pointsOf(f.geometry), c = pts[Math.floor(pts.length / 2)];
   return `https://browser.dataspace.copernicus.eu/?zoom=15&lat=${c[1]}&lng=${c[0]}&datasetId=S2_L2A_CDAS` +
     `&fromTime=${d}T00%3A00%3A00.000Z&toTime=${d}T23%3A59%3A59.999Z&layerId=1_TRUE_COLOR`;
+}
+// Before and after: the stretch's photos on the two dates of a change, side by side, the stretch
+// outlined in yellow (the photo is in longitude/latitude, so the outline maps straight onto it).
+function pairHtml(f, d1, d2) {
+  const s1 = sceneOn(d1), s2 = sceneOn(d2);
+  if (!s1 || !s2) return "";
+  const [w, so, e, n] = photoBox(f);
+  const closed = f.geometry.type.endsWith("Polygon");
+  const outline = partsOf(f.geometry).map((r) => `<${closed ? "polygon" : "polyline"} points="${r.map((c) => `${c[0]},${-c[1]}`).join(" ")}"/>`).join("");
+  const svg = `<svg viewBox="${w} ${-n} ${e - w} ${n - so}" preserveAspectRatio="none" aria-hidden="true">${outline}</svg>`;
+  const one = (sc, d, k) => `<figure><div class="pair-img"><img src="${photoUrl(sc, f)}" alt="${t(k)}: ${fmtDate(d)}" loading="lazy">${svg}</div>
+    <figcaption><strong>${t(k)}</strong> · ${fmtDate(d)} · <a href="${esaUrl(f, d)}" target="_blank" rel="noopener">${t("open_esa")}</a></figcaption></figure>`;
+  return `<div class="pair">${one(s1, d1, "pair_before")}${one(s2, d2, "pair_after")}</div>`;
+}
+// The changes on a stretch worth showing as before/after: clean-ups and other sharp drops, and alerts.
+function stretchChanges(id) {
+  return [...(current.cleanup_events || []).filter((e) => e.segment === id)
+    .map((e) => ({ kind: e.cause === "removal" ? "cleanup" : "drop", d1: e.from, d2: e.to, a: e.before, b: e.after })),
+  ...(current.alerts || []).filter((x) => x.segment === id)
+    .map((x) => ({ kind: x.type === "cleanup" ? "cleanup" : "rise", d1: x.from_date, d2: x.date, a: x.from_pct, b: x.to_pct }))]
+    .filter((c) => sceneOn(c.d1) && sceneOn(c.d2))
+    .sort((a, b) => (a.d2 < b.d2 ? 1 : -1));
+}
+// {d1, d2} picked from the alert list or a clean-up row; otherwise the stretch's latest change is shown.
+let pairFocus = null, pairFocusFresh = false;
+function pairSection(f) {
+  const all = stretchChanges(f.properties.id);
+  const c = (pairFocus && all.find((x) => x.d1 === pairFocus.d1 && x.d2 === pairFocus.d2)) || all[0];
+  if (!c) return "";
+  return `<h3 class="pair-title">${t(`pair_${c.kind}`, { date: fmtDate(c.d2), a: nf(c.a), b: nf(c.b) })}</h3>` +
+    pairHtml(f, c.d1, c.d2) + `<p class="hint">${t("pair_note")}</p>`;
 }
 const riverFeature = () => ({ geometry: { type: "LineString", coordinates: current.segments.features.flatMap((f) => pointsOf(f.geometry)) } });
 
@@ -319,7 +357,9 @@ function drawAlerts(list) {
       <span class="hs-name">${segName(p)}<small>${t(`alert_${x.type}`, { a: nf(current.outlook?.alert_pct ?? 30, 0) })} · ${segAreaLabel(p)}</small></span>
       <span class="hs-val">${nf(x.from_pct)}% → ${nf(x.to_pct)}%</span>
       <span class="hs-bar"><span style="width:${Math.min(100, x.to_pct)}%;background:${color}"></span></span></button>`;
-    li.querySelector("button").addEventListener("click", () => selectSegment(p.id, true));
+    li.querySelector("button").addEventListener("click", () => {
+      pairFocus = { d1: x.from_date, d2: x.date }; pairFocusFresh = true; selectSegment(p.id, true); rwEvent("before-after");
+    });
     list.appendChild(li);
   });
 }
@@ -346,6 +386,8 @@ function drawMuddier(list) {
 function selectSegment(id, zoom) {
   const f = current.segments.features.find((x) => x.properties.id === id);
   if (!f) return;
+  if (!pairFocusFresh) pairFocus = null;
+  pairFocusFresh = false;
   selected = id;
   syncUrl();
   if (zoom) map.fitBounds(L.geoJSON(f).getBounds(), { maxZoom: 16, padding: [40, 40] });
@@ -367,6 +409,7 @@ function drawDetail() {
       `<p class="hint">${t(`why_${p.why}`)}</p>`;
     $("c-seg").innerHTML = "";
     $("d-photo").innerHTML = "";
+    $("d-pair").innerHTML = "";
     return;
   }
   const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -396,6 +439,7 @@ function drawDetail() {
       <img src="${photoUrl(scene, f)}" alt="${t("photo_title", { date: fmtDate(d) })}" loading="lazy">
       <figcaption>${t("photo_title", { date: fmtDate(d) })} · ${t("photo_note")}
         <a href="${esaUrl(f, d)}" target="_blank" rel="noopener">${t("open_esa")}</a></figcaption></figure>` : "";
+  $("d-pair").innerHTML = pairSection(f);
   const sh = current.segment_history;
   const jumps = new Set((sh.one_off || []).filter(([, k]) => k === p.id).map(([i]) => i));
   const rows = sh.dates.map((d, i) => ({ date: d, v: sh.hyacinth_pct[i][p.id], jump: jumps.has(i) })).filter((r) => r.v != null);
@@ -798,9 +842,44 @@ function download(name, header, rows) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// Citation and embed code for the river on screen (both change with the river and language).
+function drawShareTools() {
+  const river = state.lang === "mr" ? current.river.name_mr || current.river.name : current.river.name;
+  const site = `${location.origin}${location.pathname}`;
+  $("cite").textContent = t("cite", { river, date: fmtDate(current.latest_date), year: current.latest_date.slice(0, 4), url: `${site}?river=${current.river.id}` });
+  const src = `${site.replace(/index\.html$/, "")}embed.html?river=${current.river.id}${state.lang !== "en" ? `&lang=${state.lang}` : ""}`;
+  $("embed-code").value = `<iframe src="${src}" title="River Watch: ${river}" width="360" height="260" style="border:0;max-width:100%" loading="lazy"></iframe>`;
+  $("embed-preview").href = src;
+}
 function initDownloads() {
+  $("dl-events").addEventListener("click", () => {
+    const props = new Map(current.segments.features.map((f) => [f.properties.id, f.properties]));
+    download(`${current.river.id}-cleanups-and-drops.csv`,
+      ["stretch", "place", "wards", "date_before", "date_after", "pct_before", "pct_after", "likely_cause", "operation",
+        "confirmed_cleanup", "regrowth_days", "rain_mm"],
+      (current.cleanup_events || []).map((e) => { const p = props.get(e.segment) || {};
+        return [e.segment + 1, p.place, (p.wards || []).join(" / "), e.from, e.to, e.before, e.after, e.cause, e.operation,
+          e.confirmed_cleanup ? "yes" : "", e.regrowth_days, e.rain_mm]; }));
+    rwEvent("download-events");
+  });
+  $("dl-geo").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(current.segments)], { type: "application/geo+json" }));
+    a.download = `${current.river.id}-stretches.geojson`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    rwEvent("download-geojson");
+  });
+  $("embed-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("embed-code").value); $("embed-copy").textContent = t("copied"); }
+    catch { $("embed-code").select(); }
+    setTimeout(() => ($("embed-copy").textContent = t("embed_copy")), 1500);
+    rwEvent("embed-copy");
+  });
+  $("embed-code").addEventListener("focus", (e) => e.target.select());
   $("dl-dates").addEventListener("click", () => {
     const radar = Object.fromEntries((current.radar?.series || []).map((r) => [r.date, r.hyacinth_pct]));
+    rwEvent("download-dates");
     download(`${current.river.id}-by-date.csv`,
       ["date", "hyacinth_pct", "hyacinth_km2", "open_water_pct", "muddy_pct_of_open_water", "cloud_free_pct", "radar_hyacinth_pct",
         ...current.regions.map((r) => `hyacinth_pct_${r.id}`)],
@@ -809,6 +888,7 @@ function initDownloads() {
         ...current.regions.map((r) => r.series.find((x) => x.date === s.date)?.hyacinth_pct)]));
   });
   $("dl-segs").addEventListener("click", () => {
+    rwEvent("download-stretches");
     download(`${current.river.id}-by-stretch.csv`,
       ["stretch", "km_from_start", "place", "area", "wards", "hyacinth_pct", "last_clear_date", "change_30d_pts",
         "outlook_14d_pct", "chance_above_alert", "confidence", "confidence_reasons", "river_area_ha", "green_channel_ha", "lat", "lon"],
@@ -818,6 +898,106 @@ function initDownloads() {
           p.change_pct, p.outlook?.pct, p.outlook?.p_alert, p.confidence, (p.confidence_why || []).join(" ") || p.why, p.area_ha, p.green_channel_ha, c[1], c[0]];
       }));
   });
+}
+
+// ---------- share card ----------
+// A picture of what is on screen (a stretch, a ward, an area or the whole river) with its latest
+// figure and last year's trend, for WhatsApp and the like: the phone's share sheet where it takes
+// pictures, else a preview with download and WhatsApp buttons. Light colours whatever the theme.
+const CARD_COLORS = ["#4b9bc8", "#ec8a5e", "#e0602c", "#b8451a", "#7f2c0e"];
+const cardColor = (v) => CARD_COLORS[BINS.filter((b) => v >= b).length];
+function change30(rows) {
+  const now = rows.at(-1);
+  if (!now) return null;
+  const cutoff = toT(now.date) - 30 * dayMs;
+  const ref = [...rows].reverse().find((p) => toT(p.date) <= cutoff && toT(p.date) >= cutoff - 30 * dayMs);
+  return ref ? now.v - ref.v : null;
+}
+function shareContext() {
+  const river = state.lang === "mr" ? current.river.name_mr || current.river.name : current.river.name;
+  const props = new Map(current.segments.features.map((f) => [f.properties.id, f.properties]));
+  const sh = current.segment_history;
+  const p = selected == null ? null : props.get(selected);
+  if (p?.measurable) {
+    const rows = sh.dates.map((d, i) => ({ date: d, v: sh.hyacinth_pct[i][p.id] })).filter((r) => r.v != null);
+    return { title: segName(p), sub: river, pct: p.hyacinth_pct, date: p.date, change: p.change_pct, rows };
+  }
+  const w = state.ward && (current.wards || []).find((x) => `${x.region}:${x.ward}` === state.ward);
+  if (w) {  // the ward's stretches, weighted by river area, on dates when half of it was seen
+    const total = w.segments.reduce((a, k) => a + (props.get(k)?.area_ha || 0), 0);
+    const rows = sh.dates.map((d, i) => {
+      let sum = 0, seen = 0;
+      w.segments.forEach((k) => { const v = sh.hyacinth_pct[i][k], a = props.get(k)?.area_ha || 0; if (v != null) { sum += v * a; seen += a; } });
+      return total && seen >= 0.5 * total ? { date: d, v: sum / seen } : null;
+    }).filter(Boolean);
+    return { title: t("share_ward", { ward: w.ward }), sub: `${regionName(current.regions.find((r) => r.id === w.region) || { name: w.region })} · ${river}`,
+      pct: rows.at(-1)?.v, date: rows.at(-1)?.date, change: change30(rows), rows };
+  }
+  const reg = selectedRegion();
+  const rows = (reg ? reg.series : current.series).map((x) => ({ date: x.date, v: x.hyacinth_pct }));
+  return { title: reg ? regionName(reg) : river, sub: reg ? river : t(isLake() ? "share_whole_lake" : "share_whole_river"),
+    pct: rows.at(-1)?.v, date: rows.at(-1)?.date, change: change30(rows), rows };
+}
+function drawCard(c) {
+  const W = 1200, H = 630, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const font = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", sans-serif`;
+  const text = (str, x, y, w, px, color, max) => {
+    g.font = font(w, px); g.fillStyle = color;
+    let s2 = String(str);
+    while (max && g.measureText(s2).width > max && s2.length > 4) s2 = s2.slice(0, -2) + "…";
+    g.fillText(s2, x, y);
+  };
+  g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#1f6f8b"; g.fillRect(0, 0, W, 10);
+  text(t("share_brand"), 60, 70, 600, 26, "#1f6f8b");
+  text(c.title, 60, 140, 700, 50, "#161616", W - 120);
+  text(c.sub, 60, 186, 400, 28, "#555", W - 120);
+  text(`${nf(c.pct)}%`, 60, 330, 800, 120, cardColor(c.pct ?? 0));
+  text(t("share_cover"), 60, 380, 500, 28, "#333", 520);
+  text(t("share_seen", { date: fmtDate(c.date) }), 60, 420, 400, 26, "#555", 520);
+  if (c.change != null) text(t("share_change", { v: `${c.change > 0 ? "+" : ""}${nf(c.change)}` }), 60, 462, 600, 28,
+    c.change > 0 ? "#b8451a" : "#2f7d4f", 520);
+  // Last 12 months, as a small chart on the right.
+  const last = c.rows.length ? toT(c.rows.at(-1).date) : 0, yr = c.rows.filter((r) => last - toT(r.date) <= 365 * dayMs);
+  const X0 = 640, X1 = 1140, Y0 = 240, Y1 = 470;
+  if (yr.length > 1) {
+    const vmax = Math.max(10, Math.ceil(Math.max(...yr.map((r) => r.v)) / 10) * 10), t0 = toT(yr[0].date);
+    const x = (d) => X0 + ((toT(d) - t0) / Math.max(last - t0, 1)) * (X1 - X0), y = (v) => Y1 - (v / vmax) * (Y1 - Y0);
+    g.strokeStyle = "#ddd"; g.lineWidth = 1;
+    [0, vmax / 2, vmax].forEach((v) => { g.beginPath(); g.moveTo(X0, y(v)); g.lineTo(X1, y(v)); g.stroke(); text(`${nf(v, 0)}%`, X1 + 8, y(v) + 7, 400, 18, "#888"); });
+    g.beginPath(); yr.forEach((r, i) => (i ? g.lineTo(x(r.date), y(r.v)) : g.moveTo(x(r.date), y(r.v))));
+    g.lineTo(x(yr.at(-1).date), Y1); g.lineTo(X0, Y1); g.closePath(); g.fillStyle = "rgba(31,111,139,0.12)"; g.fill();
+    g.beginPath(); yr.forEach((r, i) => (i ? g.lineTo(x(r.date), y(r.v)) : g.moveTo(x(r.date), y(r.v))));
+    g.strokeStyle = "#1f6f8b"; g.lineWidth = 3; g.stroke();
+    text(t("share_year"), X0, Y0 - 18, 600, 22, "#555");
+    text(fmtDate(yr[0].date), X0, Y1 + 30, 400, 18, "#888");
+    g.textAlign = "right"; text(fmtDate(yr.at(-1).date), X1, Y1 + 30, 400, 18, "#888"); g.textAlign = "left";
+  }
+  g.fillStyle = "#e9e6df"; g.fillRect(0, 530, W, 100);
+  text(`${location.host}${location.pathname}`, 60, 575, 600, 28, "#1f6f8b", W - 120);
+  text(t("share_source"), 60, 608, 400, 20, "#666", W - 120);
+  return cv;
+}
+async function shareCard() {
+  const c = shareContext();
+  if (c.pct == null) return;
+  const cv = drawCard(c);
+  const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+  const msg = t("share_text", { place: c.title, pct: nf(c.pct), date: fmtDate(c.date) });
+  const file = new File([blob], "river-watch.png", { type: "image/png" });
+  rwEvent("share");
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: `${msg} ${location.href}` }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(blob), dlg = $("share-dlg");
+  $("share-img").src = url;
+  $("share-dl").href = url;
+  $("share-wa").href = `https://wa.me/?text=${encodeURIComponent(`${msg} ${location.href}`)}`;
+  dlg.showModal();
+  dlg.addEventListener("close", () => URL.revokeObjectURL(url), { once: true });
 }
 
 // ---------- state ----------
@@ -933,6 +1113,7 @@ function drawStatus() {
 
 function renderAll(fit) {
   drawStatus();
+  drawShareTools();
   drawLegend();
   drawTiles();
   drawSeason();
@@ -1016,6 +1197,19 @@ async function main() {
   $("region").addEventListener("change", (e) => setRegion(e.target.value));
   $("ward").addEventListener("change", (e) => setWard(e.target.value));
   $("d-close").addEventListener("click", () => { selected = null; syncUrl(); drawDetail(); });
+  $("d-facts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pair]");
+    if (!b) return;
+    const [d1, d2] = b.dataset.pair.split("|");
+    pairFocus = { d1, d2 };
+    drawDetail();
+    $("d-pair").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    rwEvent("before-after");
+  });
+  $("share").addEventListener("click", shareCard);
+  $("d-share").addEventListener("click", shareCard);
+  $("share-close").addEventListener("click", () => $("share-dlg").close());
+  $("share-wa").addEventListener("click", () => rwEvent("share-whatsapp"));
   $("d-link").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(location.href); $("d-link").textContent = t("copied"); }
     catch { /* clipboard blocked: the URL bar already has the link */ }

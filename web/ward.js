@@ -16,6 +16,7 @@ const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString(locale(), { 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pct = (v) => (v == null ? "–" : `${nf(v)}%`);
 const keyOf = (w) => `${w.region}:${w.ward}`;
+const toT = (d) => new Date(d + "T00:00:00").getTime();
 const regionName = (id) => { const r = data.regions.find((x) => x.id === id); return r ? (state.lang === "mr" ? r.name_mr || r.name : r.name) : id; };
 const riverName = () => (state.lang === "mr" ? data.river.name_mr || data.river.name : data.river.name);
 function segName(p) {
@@ -32,6 +33,46 @@ const partsOf = (g) => (g.type === "LineString" ? [g.coordinates] : g.type === "
   : g.type === "MultiPolygon" ? g.coordinates.map((p) => p[0]) : g.type === "MultiLineString" ? g.coordinates : [g.coordinates]);
 const pointsOf = (g) => partsOf(g).flat();
 const color = (v) => (v == null ? "#c9c9c4" : v < 5 ? "#4b9bc8" : v < 15 ? "#ec8a5e" : v < 30 ? "#e0602c" : v < 50 ? "#b8451a" : "#7f2c0e");
+
+// Satellite photo of a stretch on a date (Planetary Computer's free tiler), with the stretch outlined.
+const sceneOn = (d) => data.series.find((x) => x.date === d)?.scene;
+function photoBox(f, pad = 0.006) {
+  const pts = pointsOf(f.geometry), xs = pts.map((c) => c[0]), ys = pts.map((c) => c[1]);
+  return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad].map((v) => +v.toFixed(4));
+}
+const photoUrl = (scene, f) => `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${photoBox(f).join(",")}.png` +
+  `?collection=sentinel-2-l2a&item=${scene}&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0&max_size=512` +
+  "&color_formula=Gamma%20RGB%201.6%20Saturation%201.2";
+function pairHtml(f, d1, d2) {
+  const s1 = sceneOn(d1), s2 = sceneOn(d2);
+  if (!s1 || !s2) return "";
+  const [w, so, e, n] = photoBox(f), closed = f.geometry.type.endsWith("Polygon");
+  const outline = partsOf(f.geometry).map((r) => `<${closed ? "polygon" : "polyline"} points="${r.map((c) => `${c[0]},${-c[1]}`).join(" ")}"/>`).join("");
+  const svg = `<svg viewBox="${w} ${-n} ${e - w} ${n - so}" preserveAspectRatio="none" aria-hidden="true">${outline}</svg>`;
+  const one = (sc, d, k) => `<figure><div class="pair-img"><img src="${photoUrl(sc, f)}" alt="${esc(t(k))}: ${fmtDate(d)}">${svg}</div>
+    <figcaption><strong>${t(k)}</strong> · ${fmtDate(d)}</figcaption></figure>`;
+  return `<div class="pair">${one(s1, d1, "pair_before")}${one(s2, d2, "pair_after")}</div>`;
+}
+
+// The ward's alerts and clean-ups of the last 12 months, newest first: what happened when.
+function timelineHtml(w, props, ops, yearAgo) {
+  const items = (data.alerts || []).filter((x) => w.segments.includes(x.segment) && x.date > yearAgo)
+    .map((x) => ({ date: x.date, kind: x.type === "cleanup" ? "cleanup" : "rise",
+      text: `${t(`alert_${x.type}`, { a: nf(data.outlook?.alert_pct ?? 15, 0) })}: ${esc(segName(props.get(x.segment)))}, ${nf(x.from_pct)}% → ${nf(x.to_pct)}%` }));
+  [...ops.values()].forEach((op) => {
+    const e = op.reduce((a, x) => (x.before - x.after > a.before - a.after ? x : a));
+    const regrow = op.map((x) => x.regrowth_days).filter((x) => x != null);
+    items.push({ date: e.to, kind: "cleanup", text: `${t(e.confirmed_cleanup ? "confirmed_cleanup" : "cause_removal")}: ${esc(segName(props.get(e.segment)))}` +
+      `${op.length > 1 ? ` ${t("wr_and_more", { n: nf(op.length - 1, 0) })}` : ""}, ${nf(e.before)}% → ${nf(e.after)}%` });
+    if (regrow.length) {
+      const back = new Date(toT(e.to) + Math.min(...regrow) * 864e5).toISOString().slice(0, 10);
+      items.push({ date: back, kind: "rise", text: t("wr_regrew", { place: esc(segName(props.get(e.segment))), n: nf(Math.min(...regrow), 0) }) });
+    }
+  });
+  if (!items.length) return `<p>${t("r_no_data")}</p>`;
+  return `<ol class="tl">${items.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 25)
+    .map((i) => `<li class="tl-${i.kind}"><span class="tl-date">${fmtDate(i.date)}</span> ${i.text}</li>`).join("")}</ol>`;
+}
 
 // The ward's cover on every image of the last 12 months, weighted by river area like the table.
 function wardSeries(w, props) {
@@ -94,6 +135,12 @@ function render() {
   (data.cleanup_events || []).filter((e) => e.cause === "removal" && w.segments.includes(e.segment) && e.to > yearAgo)
     .forEach((e) => { if (!ops.has(e.operation)) ops.set(e.operation, []); ops.get(e.operation).push(e); });
   const stretches = w.segments.map((k) => props.get(k));
+  // Before/after photos of the two latest clean-ups (each operation's biggest drop).
+  const feats = new Map(data.segments.features.map((f) => [f.properties.id, f]));
+  const pairs = [...ops.values()].sort((a, b) => (a[0].to < b[0].to ? 1 : -1))
+    .map((op) => op.reduce((a, x) => (x.before - x.after > a.before - a.after ? x : a)))
+    .filter((e) => sceneOn(e.from) && sceneOn(e.to)).slice(0, 2)
+    .map((e) => `<h3 class="pair-title">${esc(segName(props.get(e.segment)))}: ${nf(e.before)}% → ${nf(e.after)}%</h3>${pairHtml(feats.get(e.segment), e.from, e.to)}`).join("");
 
   $("sheet").innerHTML = `
     <header class="r-head">
@@ -132,6 +179,10 @@ function render() {
           <td>${nf(e.before)}% → ${nf(e.after)}%</td><td>${regrow.length ? t("r_days", { n: nf(Math.min(...regrow), 0) }) : t("r_not_yet")}</td></tr>`;
       }).join("")}</tbody></table>` : `<p>${t("r_no_data")}</p>`}
       <p class="hint">${t("r_events_note")}</p></section>
+
+    <section class="r-block"><h2>${t("wr_timeline")}</h2>${timelineHtml(w, props, ops, yearAgo)}</section>
+
+    ${pairs ? `<section class="r-block"><h2>${t("wr_pairs")}</h2>${pairs}<p class="hint">${t("pair_note")}</p></section>` : ""}
 
     <section class="r-block"><h2>${t("r_quality")}</h2>
       <p class="hint">${t("w_note")}</p><p class="hint">${t("r_method")}</p>
@@ -183,7 +234,10 @@ async function main() {
   $("river").addEventListener("change", async (e) => { await load(e.target.value); state.ward = null; sync(); });
   $("ward").addEventListener("change", (e) => { state.ward = e.target.value; sync(); });
   document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { state.lang = b.dataset.lang; sync(); }));
-  $("print").addEventListener("click", () => print());
+  $("print").addEventListener("click", () => {
+    try { window.goatcounter?.count?.({ path: "ward-report-print", title: "ward-report-print", event: true }); } catch { /* blocked */ }
+    print();
+  });
   sync();
 }
 

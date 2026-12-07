@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Watch live figure</title>
+<style>
+  :root { --bg: #fbfaf7; --text: #161616; --muted: #5f5f5a; --grid: #e4e1da; --accent: #1f6f8b; --line: #1f6f8b; --fill: rgba(31,111,139,.12); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1d1f; --text: #ececea; --muted: #a8a8a2; --grid: #34373a; --accent: #6cb6d4; --line: #6cb6d4; --fill: rgba(108,182,212,.15); }
+    .big { filter: brightness(1.6); }
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 13px/1.35 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; padding: 10px 14px; box-sizing: border-box; }
+  .brand { color: var(--accent); font-weight: 600; font-size: 12px; letter-spacing: .02em; }
+  h1 { font-size: 17px; margin: 2px 0 6px; }
+  .big { font-size: 36px; font-weight: 800; line-height: 1; }
+  .note { color: var(--muted); font-size: 13px; }
+  .up { color: #c2552a; } .down { color: #2f8a57; }
+  svg { display: block; width: 100%; height: 46px; margin: 6px 0 4px; }
+  a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="brand" id="brand">River Watch</div>
+<h1 id="name">Loading…</h1>
+<div><span class="big" id="pct">–</span> <span class="note" id="cover"></span></div>
+<div class="note" id="seen"></div>
+<div class="note" id="change"></div>
+<svg id="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+<a id="open" target="_blank" rel="noopener" href="./">Open River Watch →</a>
+<script src="i18n.js"></script>
+<script src="embed.js"></script>
+<script src="count.js" defer></script>
+</body>
+</html>

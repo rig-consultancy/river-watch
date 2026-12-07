@@ -30,7 +30,7 @@
 </header>
 
 <main>
-  <p class="meta"><span id="meta">Loading…</span> · <a id="report-link" href="report.html" data-i18n="r_open">Monthly report</a> · <a href="roadside.html" data-i18n="rs_link">Roadside garbage</a> · <a href="city.html" data-i18n="cw_link">PCMC land watch</a></p>
+  <p class="meta"><span id="meta">Loading…</span> · <a id="report-link" href="report.html" data-i18n="r_open">Monthly report</a> · <a href="roadside.html" data-i18n="rs_link">Roadside garbage</a> · <a href="city.html" data-i18n="cw_link">PCMC land watch</a> · <button type="button" class="linkish" id="share" data-i18n="share">Share</button></p>
   <p class="stale" id="stale" role="status" hidden></p>
   <p class="live" id="live" role="status" aria-live="polite" hidden></p>
   <p class="stale note" id="offline" role="status" hidden></p>
@@ -82,6 +82,7 @@
     <div class="panel-head">
       <h2 id="d-title"></h2>
       <div class="detail-actions">
+        <button type="button" class="btn" id="d-share" data-i18n="share">Share</button>
         <button type="button" class="btn" id="d-link" data-i18n="copy_link">Copy link</button>
         <button type="button" class="btn" id="d-close" data-i18n="close">Close</button>
       </div>
@@ -94,6 +95,7 @@
         <div class="photo" id="d-photo"></div>
       </div>
     </div>
+    <div id="d-pair"></div>
   </section>
 
   <section class="panel regions-panel">
@@ -147,6 +149,14 @@
       <span data-i18n="download">Download data (CSV):</span>
       <button type="button" class="btn" id="dl-dates" data-i18n="dl_dates">By date</button>
       <button type="button" class="btn" id="dl-segs" data-i18n="dl_segs">By stretch</button>
+      <button type="button" class="btn" id="dl-events" data-i18n="dl_events">Clean-ups and drops</button>
+      <button type="button" class="btn" id="dl-geo" data-i18n="dl_geo">Stretches map (GeoJSON)</button>
+    </div>
+    <p class="hint" id="cite"></p>
+    <div class="embed">
+      <label for="embed-code" data-i18n="embed_label">Show this river's live figure on your website: paste this code into your page.</label>
+      <div class="embed-row"><input id="embed-code" readonly><button type="button" class="btn" id="embed-copy" data-i18n="embed_copy">Copy code</button>
+        <a id="embed-preview" target="_blank" rel="noopener" data-i18n="embed_preview">Preview</a></div>
     </div>
     <div class="table-scroll"><table id="table"><thead><tr>
       <th data-i18n="h_date">Date</th><th data-i18n="h_opt">Hyacinth % (optical)</th><th data-i18n="h_rad">Hyacinth % (radar)</th>
@@ -176,6 +186,15 @@
 
 <div class="tooltip" id="tip" role="status" aria-live="polite" hidden></div>
 
+<dialog id="share-dlg" class="share-dlg">
+  <img id="share-img" alt="">
+  <p class="share-actions">
+    <a class="btn" id="share-wa" target="_blank" rel="noopener" data-i18n="share_wa">Send on WhatsApp</a>
+    <a class="btn" id="share-dl" download="river-watch.png" data-i18n="share_dl">Download picture</a>
+    <button type="button" class="btn" id="share-close" data-i18n="close">Close</button>
+  </p>
+  <p class="hint" data-i18n="share_hint">On a computer: download the picture, then attach it in WhatsApp; the message and link are filled in for you.</p>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
