@@ -5,8 +5,22 @@
   <subtitle>Weed above the alert level, sudden spread and probable clean-ups on Pune's rivers, from Sentinel-2</subtitle>
   <link href="https://rig-consultancy.github.io/river-watch/"/>
   <link rel="self" href="https://rig-consultancy.github.io/river-watch/feed.xml"/>
-  <updated>2026-12-04T00:00:00Z</updated>
+  <updated>2026-12-09T00:00:00Z</updated>
   <author><name>River Watch</name></author>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/cleanup/40/2026-12-09</id>
+    <title>Mula-Mutha (Pune), Near Vishrantwadi: probable clean-up (18.1% → 7.2%)</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=mula-mutha-pune&amp;stretch=41"/>
+    <summary>probable clean-up (18.1% → 7.2%) (2026-12-04 to 2026-12-09). मुळा-मुठा (पुणे), विश्रांतवाडी जवळ: संभाव्य स्वच्छता (18.1% → 7.2%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/cleanup/38/2026-12-09</id>
+    <title>Mula-Mutha (Pune), Near Ganesh Nagar: probable clean-up (37.3% → 2.3%)</title>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=mula-mutha-pune&amp;stretch=39"/>
+    <summary>probable clean-up (37.3% → 2.3%) (2026-12-04 to 2026-12-09). मुळा-मुठा (पुणे), गणेश नगर जवळ: संभाव्य स्वच्छता (37.3% → 2.3%).</summary>
+  </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/above/40/2026-12-04</id>
     <title>Mula-Mutha (Pune), Near Vishrantwadi: weed above 15% (1.0% → 18.1%)</title>
