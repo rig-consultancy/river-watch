@@ -6,7 +6,7 @@
    "name_mr": "मुळा-मुठा (पुणे)",
    "kind": "river",
    "latest_date": "2026-12-09",
-   "version": "6e6bc82e1cd5"
+   "version": "fdcd9cf14346"
   },
   {
    "id": "pawana-pcmc",
@@ -22,7 +22,7 @@
    "name_mr": "इंद्रायणी (देहू-आळंदी)",
    "kind": "river",
    "latest_date": "2026-12-09",
-   "version": "56d4b5077aab"
+   "version": "c5982de9d2dd"
   },
   {
    "id": "khadakwasla-reservoir",
@@ -30,7 +30,7 @@
    "name_mr": "खडकवासला जलाशय",
    "kind": "lake",
    "latest_date": "2026-12-09",
-   "version": "1554b6d6e310"
+   "version": "8a0bec26ad2e"
   },
   {
    "id": "pashan-lake",
@@ -38,7 +38,7 @@
    "name_mr": "पाषाण तलाव",
    "kind": "lake",
    "latest_date": "2026-12-09",
-   "version": "f7636819ab40"
+   "version": "b460b581acdf"
   },
   {
    "id": "katraj-lakes",
@@ -46,7 +46,7 @@
    "name_mr": "कात्रज तलाव",
    "kind": "lake",
    "latest_date": "2026-12-09",
-   "version": "6bf31d886029"
+   "version": "8969427eba60"
   }
  ]
 }
