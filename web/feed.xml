@@ -5,8 +5,36 @@
   <subtitle>Weed above the alert level, sudden spread and probable clean-ups on Pune's rivers, from Sentinel-2</subtitle>
   <link href="https://rig-consultancy.github.io/river-watch/"/>
   <link rel="self" href="https://rig-consultancy.github.io/river-watch/feed.xml"/>
-  <updated>2026-12-09T00:00:00Z</updated>
+  <updated>2026-12-19T00:00:00Z</updated>
   <author><name>River Watch</name></author>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/cleanup/24/2026-12-19</id>
+    <title>Mula-Mutha (Pune), Near Pimple Nilakh: probable clean-up (19.7% → 0.0%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=mula-mutha-pune&amp;stretch=25"/>
+    <summary>probable clean-up (19.7% → 0.0%) (2026-12-09 to 2026-12-19). मुळा-मुठा (पुणे), पिंपळे निलख जवळ: संभाव्य स्वच्छता (19.7% → 0.0%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/cleanup/0/2026-12-19</id>
+    <title>Mula-Mutha (Pune), Near Blue Ridge Town: probable clean-up (11.3% → 0.9%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=mula-mutha-pune&amp;stretch=1"/>
+    <summary>probable clean-up (11.3% → 0.9%) (2026-12-09 to 2026-12-19). मुळा-मुठा (पुणे), Blue Ridge Town जवळ: संभाव्य स्वच्छता (11.3% → 0.9%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/cleanup/34/2026-12-19</id>
+    <title>Indrayani (Dehu-Alandi), 4.3 km from More Wasti: probable clean-up (22.3% → 9.9%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=35"/>
+    <summary>probable clean-up (22.3% → 9.9%) (2026-12-09 to 2026-12-19). इंद्रायणी (देहू-आळंदी), मोरे वसती पासून 4.3 किमी: संभाव्य स्वच्छता (22.3% → 9.9%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/cleanup/5/2026-12-19</id>
+    <title>Katraj Lakes, Near Katraj: probable clean-up (40.6% → 13.6%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=katraj-lakes&amp;stretch=6"/>
+    <summary>probable clean-up (40.6% → 13.6%) (2026-12-09 to 2026-12-19). कात्रज तलाव, कात्रज जवळ: संभाव्य स्वच्छता (40.6% → 13.6%).</summary>
+  </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/above/48/2026-12-09</id>
     <title>Mula-Mutha (Pune), Near Ram Housing Society: weed above 15% (12.1% → 24.7%)</title>
