@@ -5,8 +5,43 @@
   <subtitle>Weed above the alert level, sudden spread and probable clean-ups on Pune's rivers, from Sentinel-2</subtitle>
   <link href="https://rig-consultancy.github.io/river-watch/"/>
   <link rel="self" href="https://rig-consultancy.github.io/river-watch/feed.xml"/>
-  <updated>2026-12-19T00:00:00Z</updated>
+  <updated>2026-12-24T00:00:00Z</updated>
   <author><name>River Watch</name></author>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/spread/65/2026-12-24</id>
+    <title>Indrayani (Dehu-Alandi), Near Sule gaon: weed spread (82.1% → 97.4%)</title>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=66"/>
+    <summary>weed spread (82.1% → 97.4%) (2026-12-09 to 2026-12-24). इंद्रायणी (देहू-आळंदी), सुळे गाव जवळ: जलपर्णी वाढली (82.1% → 97.4%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/above/62/2026-12-24</id>
+    <title>Indrayani (Dehu-Alandi), Near Sule gaon: weed above 15% (1.7% → 76.2%)</title>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=63"/>
+    <summary>weed above 15% (1.7% → 76.2%) (2026-12-09 to 2026-12-24). इंद्रायणी (देहू-आळंदी), सुळे गाव जवळ: जलपर्णी 15% पेक्षा जास्त (1.7% → 76.2%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/above/34/2026-12-24</id>
+    <title>Indrayani (Dehu-Alandi), 4.3 km from More Wasti: weed above 15% (9.9% → 28.6%)</title>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=35"/>
+    <summary>weed above 15% (9.9% → 28.6%) (2026-12-19 to 2026-12-24). इंद्रायणी (देहू-आळंदी), मोरे वसती पासून 4.3 किमी: जलपर्णी 15% पेक्षा जास्त (9.9% → 28.6%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/above/12/2026-12-24</id>
+    <title>Indrayani (Dehu-Alandi), 4.8 km from Talawade Gaon: weed above 15% (11.7% → 18.4%)</title>
+    <updated>2026-12-24T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=13"/>
+    <summary>weed above 15% (11.7% → 18.4%) (2026-12-19 to 2026-12-24). इंद्रायणी (देहू-आळंदी), Talawade Gaon पासून 4.8 किमी: जलपर्णी 15% पेक्षा जास्त (11.7% → 18.4%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/spread/47/2026-12-19</id>
+    <title>Mula-Mutha (Pune), Near Ram Housing Society: weed spread (20.2% → 66.5%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=mula-mutha-pune&amp;stretch=48"/>
+    <summary>weed spread (20.2% → 66.5%) (2026-12-09 to 2026-12-19). मुळा-मुठा (पुणे), Ram Housing Society जवळ: जलपर्णी वाढली (20.2% → 66.5%).</summary>
+  </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/mula-mutha-pune/cleanup/24/2026-12-19</id>
     <title>Mula-Mutha (Pune), Near Pimple Nilakh: probable clean-up (19.7% → 0.0%)</title>
@@ -22,11 +57,18 @@
     <summary>probable clean-up (11.3% → 0.9%) (2026-12-09 to 2026-12-19). मुळा-मुठा (पुणे), Blue Ridge Town जवळ: संभाव्य स्वच्छता (11.3% → 0.9%).</summary>
   </entry>
   <entry>
-    <id>tag:rig-consultancy.github.io,2026:river-watch/indrayani-pcmc/cleanup/34/2026-12-19</id>
-    <title>Indrayani (Dehu-Alandi), 4.3 km from More Wasti: probable clean-up (22.3% → 9.9%)</title>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/pashan-lake/spread/13/2026-12-19</id>
+    <title>Pashan Lake, Near Pashan: weed spread (9.6% → 45.6%)</title>
     <updated>2026-12-19T00:00:00Z</updated>
-    <link href="https://rig-consultancy.github.io/river-watch/?river=indrayani-pcmc&amp;stretch=35"/>
-    <summary>probable clean-up (22.3% → 9.9%) (2026-12-09 to 2026-12-19). इंद्रायणी (देहू-आळंदी), मोरे वसती पासून 4.3 किमी: संभाव्य स्वच्छता (22.3% → 9.9%).</summary>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=pashan-lake&amp;stretch=14"/>
+    <summary>weed spread (9.6% → 45.6%) (2026-12-09 to 2026-12-19). पाषाण तलाव, पाषाण जवळ: जलपर्णी वाढली (9.6% → 45.6%).</summary>
+  </entry>
+  <entry>
+    <id>tag:rig-consultancy.github.io,2026:river-watch/pashan-lake/spread/12/2026-12-19</id>
+    <title>Pashan Lake, Near Pashan: weed spread (36.3% → 74.2%)</title>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <link href="https://rig-consultancy.github.io/river-watch/?river=pashan-lake&amp;stretch=13"/>
+    <summary>weed spread (36.3% → 74.2%) (2026-12-09 to 2026-12-19). पाषाण तलाव, पाषाण जवळ: जलपर्णी वाढली (36.3% → 74.2%).</summary>
   </entry>
   <entry>
     <id>tag:rig-consultancy.github.io,2026:river-watch/katraj-lakes/cleanup/5/2026-12-19</id>
