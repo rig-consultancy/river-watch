@@ -44,7 +44,7 @@ jobs:
           restore-keys: pixel-cache-
 
       - name: Test
-        run: uv run pytest -q
+        run: uv run --group site pytest -q
 
       - name: Rebuild river area and repeat the planted-weed test (yearly, after the monsoon)
         if: github.event.schedule == '0 2 15 10 *'
@@ -95,11 +95,21 @@ jobs:
       - name: Check published data
         run: uv run pytest -q -k published
 
+      # New weed alerts to a Telegram channel. Does nothing until the two secrets exist (see
+      # pipeline/telegram.py). Before the commit, which keeps the list of alerts already posted.
+      - name: Telegram alerts
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: uv run python pipeline/telegram.py
+
       - name: Commit new data
         run: |
           git config user.name "river-watch-bot"
           git config user.email "river-watch-bot@users.noreply.github.com"
           git add data/history data/masks data/rain data/validation data/roadside web/data web/feed.xml
+          if [ -f data/telegram-sent.json ]; then git add data/telegram-sent.json; fi
           git diff --cached --quiet || git commit -m "Data update $(date -u +%F)"
           # A code push can land while this runs; put the data commit on top of it instead of failing.
           git pull --rebase
@@ -125,6 +135,10 @@ jobs:
               "checked": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
               "rivers": {r["id"]: r["latest_date"] for r in idx["rivers"]}, "cloudy": cloudy}))
           PY
+
+      # Dataset downloads, link pictures, pages per water body and ward, sitemap: made fresh, not committed.
+      - name: Make downloads, pictures and place pages
+        run: uv run --group site python pipeline/site_pages.py
 
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -2,7 +2,7 @@
 // still opens without a connection. Network first, so a new deploy or a new image shows at once;
 // the saved copy is only used when the network fails. Map tiles are not kept.
 const CACHE = "river-watch-v1";
-const SHELL = ["./", "index.html", "app.js", "i18n.js", "style.css", "report.html", "report.js", "report.css",
+const SHELL = ["./", "index.html", "app.js", "plots.js", "method.html", "method.js", "i18n.js", "style.css", "report.html", "report.js", "report.css",
   "ward.html", "ward.js", "manifest.webmanifest", "icons/icon-192.png", "data/index.json"];
 
 self.addEventListener("install", (e) => {

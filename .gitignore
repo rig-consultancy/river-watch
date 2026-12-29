@@ -5,3 +5,8 @@ data/cache/
 .claude/
 data/roadside/images/
 web/status.json
+# made from web/data by pipeline/site_pages.py on every run
+web/download/
+web/preview/
+web/places/
+web/sitemap.xml

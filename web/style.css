@@ -244,6 +244,15 @@ tr.rejected td:first-child { text-decoration: line-through; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 24px; font-size: 12px; color: var(--text-secondary); }
 .key { display: inline-block; width: 18px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--series-1); }
 .key.rad { border-top: 2px dashed var(--series-2); }
+.chart .line.past { stroke: var(--clear); stroke-width: 1.25; opacity: 0.55; }
+.chart .line.now { stroke-width: 2.5; }
+.chart .dot.sc { stroke-width: 1; opacity: 0.75; }
+.chart .dot.ring { fill: none; stroke: var(--text-primary); }
+.chart .agree { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 5 4; }
+.tooltip .tt-now { font-weight: 600; }
+.key.past { border-color: var(--clear); }
+#seasons .hint { margin: 10px 0 0; }
+#seasons summary { margin-top: 10px; cursor: pointer; font-size: 13px; color: var(--text-secondary); }
 .chart .line.reg { stroke: var(--series-3); }
 .chart .dot.reg { fill: var(--series-3); }
 .key.reg { border-top-color: var(--series-3); }

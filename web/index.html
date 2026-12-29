@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>River Watch</title>
 <meta name="description" content="Satellite monitoring of water hyacinth and muddy water on Pune's rivers, updated automatically from Sentinel-2.">
+<link rel="canonical" href="https://rig-consultancy.github.io/river-watch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="River Watch">
+<meta property="og:title" content="River Watch: water hyacinth on Pune's rivers and lakes">
+<meta property="og:description" content="How much of each river and lake is covered by weed, from free Sentinel-2 satellite images since 2017. Updated automatically.">
+<meta property="og:url" content="https://rig-consultancy.github.io/river-watch/">
+<meta property="og:image" content="https://rig-consultancy.github.io/river-watch/preview/all.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,7 +40,7 @@
 </header>
 
 <main>
-  <p class="meta"><span id="meta">Loading…</span> · <a id="report-link" href="report.html" data-i18n="r_open">Monthly report</a> · <a href="roadside.html" data-i18n="rs_link">Roadside garbage</a> · <a href="city.html" data-i18n="cw_link">PCMC land watch</a> · <button type="button" class="linkish" id="share" data-i18n="share">Share</button></p>
+  <p class="meta"><span id="meta">Loading…</span> · <a id="report-link" href="report.html" data-i18n="r_open">Monthly report</a> · <a href="roadside.html" data-i18n="rs_link">Roadside garbage</a> · <a href="city.html" data-i18n="cw_link">PCMC land watch</a> · <a href="method.html" class="method-link" data-i18n="m_nav">Method and accuracy</a> · <button type="button" class="linkish" id="share" data-i18n="share">Share</button></p>
   <p class="stale" id="stale" role="status" hidden></p>
   <p class="live" id="live" role="status" aria-live="polite" hidden></p>
   <p class="stale note" id="offline" role="status" hidden></p>
@@ -136,11 +146,30 @@
     </div>
   </section>
 
+  <section class="charts" id="seasons">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="sc_title">This season against the earlier ones</h2><span class="unit" data-i18n="u_river">% of river surface</span></div>
+      <div class="chart-legend"><span><i class="key now"></i><span id="sc-now"></span></span><span><i class="key past"></i><span id="sc-past"></span></span></div>
+      <div class="chart" id="c-seasons"></div>
+      <p class="hint" id="sc-text"></p>
+      <details id="wx-table"><summary data-i18n="wx_table">Seasons side by side</summary>
+        <div class="table-scroll"><table id="wx-seasons"><thead><tr><th data-i18n="wx_season">Season</th><th data-i18n="wx_rain">Monsoon rain before it</th>
+          <th data-i18n="wx_winter">Nov–Feb temperature</th><th data-i18n="wx_start">Weed took off</th><th data-i18n="wx_peak">Peak cover</th></tr></thead><tbody></tbody></table></div></details>
+    </div>
+    <div class="panel" id="weather" hidden>
+      <div class="panel-head"><h2 data-i18n="wx_title">Does the weather explain it?</h2></div>
+      <div class="chart" id="c-weather"></div>
+      <p class="hint" id="wx-text"></p>
+      <p class="hint" data-i18n="wx_note"></p>
+    </div>
+  </section>
+
   <section class="panel checks-panel" id="checks" hidden>
     <h2 data-i18n="x_title">How the figures are checked</h2>
     <p class="muted" data-i18n="x_intro">Independent satellites and a planted-weed test show how far the figures can be trusted. They confirm whether weed is rising or falling; none is sharp enough to confirm exact levels.</p>
     <div class="check-cards"></div>
     <p class="muted hint" data-i18n="x_note">Same direction: whenever Sentinel-2 showed a change of 5 points or more (0.02 for muddiness) between two compared days, how often the other satellite moved the same way. Planted-weed test: mats of known size put into real clear images and measured with the normal rule. Landsat is re-checked on the 1st of every month; the radar with every update.</p>
+    <p><a href="method.html" class="method-link" data-i18n="m_link">Method and accuracy, in full</a></p>
   </section>
 
   <details class="panel table-panel">
@@ -151,6 +180,7 @@
       <button type="button" class="btn" id="dl-segs" data-i18n="dl_segs">By stretch</button>
       <button type="button" class="btn" id="dl-events" data-i18n="dl_events">Clean-ups and drops</button>
       <button type="button" class="btn" id="dl-geo" data-i18n="dl_geo">Stretches map (GeoJSON)</button>
+      <a class="btn" id="dl-zip" download data-i18n="dl_zip">Everything, with a column guide (ZIP)</a>
     </div>
     <p class="hint" id="cite"></p>
     <div class="embed">
@@ -179,6 +209,7 @@
     </ul>
     <p id="radar-about" hidden></p>
     <p data-i18n-html="about_limits"></p>
+    <p class="credits"><a href="places/" data-i18n="places_link">A page for every river, lake and ward</a></p>
     <p class="credits" id="visits" hidden></p>
     <p class="credits" data-i18n="credits">Contains modified Copernicus Sentinel data (Sentinel-1 and Sentinel-2), processed via Microsoft Planetary Computer. River outlines and place names © OpenStreetMap contributors. Ward boundaries: DataMeet (PMC 2022 wards traced by SeerMaps for Nikhil VJ, MIT; PCMC wards CC BY-SA 2.5 India).</p>
   </section>
@@ -197,6 +228,7 @@
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="i18n.js"></script>
+<script src="plots.js"></script>
 <script src="app.js"></script>
 <script src="count.js" defer></script>
 </body>

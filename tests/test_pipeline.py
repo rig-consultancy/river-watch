@@ -323,3 +323,21 @@ def test_tile_cloud_limit_is_stricter_in_the_monsoon():
     assert not tile_cloud_ok(date(2026, 7, 10), 47, det)    # monsoon: extras proved noisy
     assert tile_cloud_ok(date(2026, 6, 14), 47, det)        # monsoon window starts 15 Jun
     assert tile_cloud_ok(date(2026, 7, 10), 30, {"max_scene_cloud": 40})
+
+
+def test_weather_summary_finds_a_planted_link_and_no_false_one():
+    """Growth that follows temperature is found; growth unrelated to it isn't, and gaps don't count as data."""
+    import weather
+    from datetime import date, timedelta
+    rng = np.random.default_rng(1)
+    days = [date(2019, 10, 1) + timedelta(days=i) for i in range(365 * 4)]
+    temp = {d.isoformat(): 25 + 6 * float(np.sin(i / 20)) for i, d in enumerate(days)}
+    rain = {d.isoformat(): 0.0 for d in days}
+    seen = [d.isoformat() for d in days[::12]]
+    warm = np.cumsum([(temp[d] - 25) * 0.5 for d in seen])
+    linked = weather.summary(seen, list(warm), rain, temp, [])
+    assert linked["temp_correlation"] > 0.8 and linked["temp_correlation_range"][0] > 0.6
+    noise = weather.summary(seen, list(np.cumsum(rng.normal(size=len(seen)))), rain, temp, [])
+    assert abs(noise["temp_correlation"]) < 0.3
+    assert weather.summary(seen, list(warm), rain, {}, []) is None
+    assert weather.spearman([1, 2, 2, 4], [1, 3, 3, 9]) == pytest.approx(1)

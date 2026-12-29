@@ -19,6 +19,10 @@ pipeline/build_river_mask.py after each monsoon (CI runs it on 15 Oct): river ar
 pipeline/crosscheck_landsat.py monthly (CI, 1st of the month, --new): independent Landsat 8/9 check -> data/validation/
 pipeline/synthetic_test.py   yearly (CI, 15 Oct): planted-weed test on real clear images -> data/validation/
 data/regions/               PMC and PCMC ward boundaries (see its README for sources)
+pipeline/weather.py          daily temperature beside the weed: does growth go with the weather?
+pipeline/site_pages.py       every run, not committed: dataset ZIPs, link pictures, a page per water body and ward, sitemap
+pipeline/telegram.py         new weed alerts to a Telegram channel (off until its two secrets exist)
+web/method.html              method and accuracy: equations, assumptions, Landsat scatter plots, limits
 web/                        dashboard and monthly report (report.html), English and Marathi (web/i18n.js)
 tests/                      uv run pytest: calculations and the published data
 .github/workflows/update.yml  tests, runs the pipeline daily and on every push, deploys web/ to GitHub Pages
@@ -159,6 +163,24 @@ tests/                      uv run pytest: calculations and the published data
 - **Ward timeline:** the ward report lists the last 12 months' alerts, clean-ups and regrowth in order.
 - **Feature use:** shares, downloads, embed-code copies, before/after views and ward-report prints are
   counted as GoatCounter events (no personal data), to see what people use.
+- **Method and accuracy page:** `method.html`, in both languages. Its text is in `web/i18n.js` (`m_*`); every
+  figure and the Sentinel-2 against Landsat scatter plots are read from the published data. Change the
+  text when the method changes.
+- **Season comparison:** this season's curve over every earlier one (from 1 October), and where the latest
+  reading stands among the same days of earlier seasons.
+- **Weather:** weekly change in cover between images 10-40 days apart (October to mid-June) against the
+  mean temperature in between (NASA POWER), as a rank correlation whose range comes from redrawing whole
+  seasons. In December 2026 it was between -0.24 and +0.11 on the six water bodies: no useful link, and
+  the page says so. Monsoon rain against the next peak has only 9 seasons, too few for a verdict. River
+  flow and sewage are not measured.
+- **Dataset downloads:** `download/<id>.zip` per water body: dates, stretches, events, the Landsat check,
+  the map and a column guide. No open licence is set, and the guide says to ask before republishing.
+- **Pages for searches and link pictures:** `places/` has a plain page per water body and per ward with the
+  latest figures, `preview/` the picture shown beside a shared link, `sitemap.xml` lists them all. (No
+  robots.txt: crawlers read it only at the root of a domain, which GitHub Pages projects don't have.)
+- **Telegram alerts:** create a bot with @BotFather, add it to a channel as administrator, and store
+  `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as GitHub Actions secrets. The next run posts one "switched
+  on" message, later runs only new alerts (`data/telegram-sent.json` remembers what was posted).
 - **Lakes and reservoirs:** Khadakwasla Reservoir, Pashan Lake and Katraj Lakes (`kind: lake` in the
   config). The OSM outline (`osm_ids`, fetched by `fetch_rivers.py`) is cut into square zones of
   `zone_m` (500 m for Khadakwasla, 150 m for the small lakes) instead of 500 m stretches; the water

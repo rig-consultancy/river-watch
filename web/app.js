@@ -603,6 +603,45 @@ function drawSeason() {
   el.innerHTML = `<strong>${t("se_title")}</strong> ${start} ${peak} ${now}`;
 }
 
+// This season's curve over every earlier one, and whether the weather goes with the growth.
+function drawSeasonCompare() {
+  const rows = current.series.filter((s) => s.hyacinth_pct != null), y = seasonOf(current.latest_date);
+  const seasons = [...new Set(rows.map((s) => seasonOf(s.date)))];
+  $("sc-now").textContent = t("sc_now", { s: seasonName(y) });
+  $("sc-past").textContent = t("sc_past", { a: seasonName(Math.min(...seasons)), b: seasonName(y - 1) });
+  const dayName = (n) => new Date(Date.UTC(y, 9, 1) + n * dayMs).toLocaleDateString(locale(), { day: "numeric", month: "short", timeZone: "UTC" });
+  const months = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((m) => new Date(2025, m, 1).toLocaleDateString(locale(), { month: "short" }));
+  seasonChart($("c-seasons"), rows, { months, label: t("sc_title"), tipTitle: dayName });
+  // Where the latest reading stands among earlier seasons on the same day of the year (within 12 days).
+  const last = rows[rows.length - 1], day = seasonDay(last.date);
+  const past = seasons.filter((s) => s !== y).map((s) => rows.filter((r) => seasonOf(r.date) === s)
+    .reduce((a, r) => (!a || Math.abs(seasonDay(r.date) - day) < Math.abs(seasonDay(a.date) - day) ? r : a), null))
+    .filter((r) => Math.abs(seasonDay(r.date) - day) <= 12).map((r) => r.hyacinth_pct).sort((a, b) => a - b);
+  const mid = past.length % 2 ? past[(past.length - 1) / 2] : (past[past.length / 2 - 1] + past[past.length / 2]) / 2;
+  $("sc-text").textContent = past.length < 3 ? "" : t("sc_text", { d: fmtDate(last.date), p: nf(last.hyacinth_pct), m: nf(mid),
+    k: nf(past.filter((v) => v < last.hyacinth_pct).length, 0), n: nf(past.length, 0) });
+
+  const w = current.weather;
+  $("weather").hidden = !w;
+  $("wx-table").hidden = !w?.seasons.length;
+  if (!w) return;
+  const pts = w.pairs.map((p) => ({ x: p.temp_c, y: p.change_pts_week, p }));
+  const yMax = Math.ceil(Math.max(...pts.map((p) => Math.abs(p.y))) / 2) * 2 || 2;
+  scatterChart($("c-weather"), pts, { x: [16, 32], y: [-yMax, yMax], zero: true, unitX: "°", label: t("wx_title"),
+    xLabel: t("wx_x"), yLabel: t("wx_y"), tip: ({ p }) => `<div class="tt-title">${fmtDate(p.date)}</div>
+      <div>${t("wx_tip", { c: nf(p.temp_c), v: (p.change_pts_week > 0 ? "+" : "") + nf(p.change_pts_week), r: nf(p.rain_mm, 0) })}</div>` });
+  // Under 0.3, or a range that includes 0, temperature tells next to nothing about growth.
+  const r = w.temp_correlation, [lo, hi] = w.temp_correlation_range || [-1, 1];
+  const clear = r != null && Math.abs(r) >= 0.3 && lo * hi > 0;
+  $("wx-text").textContent = `${t(clear ? (r > 0 ? "wx_warm_more" : "wx_warm_less") : "wx_none", { n: nf(pts.length, 0) })} ` +
+    t("wx_stats", { r: nf(r, 2), lo: nf(lo, 2), hi: nf(hi, 2) }) +
+    (w.rain_peak_correlation == null ? "" : ` ${t("wx_rain_few", { n: nf(w.rain_seasons, 0), r: nf(w.rain_peak_correlation, 2) })}`);
+  const cell = (v, unit) => (v == null ? "–" : `${nf(v)}${unit}`);
+  $("wx-seasons").querySelector("tbody").innerHTML = [...w.seasons].reverse().map((s) => `<tr><td>${seasonName(s.season)}</td>
+    <td>${cell(s.monsoon_mm, " mm")}</td><td>${cell(s.winter_c, " °C")}</td>
+    <td>${s.start_day == null ? "–" : dayName(s.start_day)}</td><td>${cell(s.peak_pct, "%")}</td></tr>`).join("");
+}
+
 // Muddiness against the river's (or area's) own record: each image's average muddiness of open water
 // (mean NDTI) ranked among all its images, 0 = clearest ever, 50 = usual, 100 = muddiest. A fixed
 // threshold read 0% on almost every image here, so this shows the changes that do happen.
@@ -758,6 +797,7 @@ function drawCharts() {
     tu.push({ name: t("l_region", { area: reg.id === "other" ? t("outside") : regionName(reg) }), cls: "reg", rows: mudRank(reg.series), key: "mud_rank" });
   }
   lineChart($("c-tu"), tu, t("c_tu"));
+  drawSeasonCompare();
   if (selected != null) drawDetail();
 }
 
@@ -850,6 +890,8 @@ function drawShareTools() {
   const src = `${site.replace(/index\.html$/, "")}embed.html?river=${current.river.id}${state.lang !== "en" ? `&lang=${state.lang}` : ""}`;
   $("embed-code").value = `<iframe src="${src}" title="River Watch: ${river}" width="360" height="260" style="border:0;max-width:100%" loading="lazy"></iframe>`;
   $("embed-preview").href = src;
+  $("dl-zip").href = `download/${current.river.id}.zip`;
+  document.querySelectorAll(".method-link").forEach((a) => (a.href = `method.html${state.lang !== "en" ? "?lang=mr" : ""}`));
 }
 function initDownloads() {
   $("dl-events").addEventListener("click", () => {
@@ -862,6 +904,7 @@ function initDownloads() {
           e.confirmed_cleanup ? "yes" : "", e.regrowth_days, e.rain_mm]; }));
     rwEvent("download-events");
   });
+  $("dl-zip").addEventListener("click", () => rwEvent("download-zip"));
   $("dl-geo").addEventListener("click", () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(current.segments)], { type: "application/geo+json" }));

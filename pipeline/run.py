@@ -37,6 +37,7 @@ from shapely import STRtree, points
 from shapely.geometry import box, mapping, shape
 from shapely.ops import substring, unary_union
 
+import weather
 from sources import (SCL_OK, STAC_URL, ES_URL, ES_COLLECTION, S2_ASSETS, read_band, s2_source, scene_id, read_scene,
                      QA_BAD, landsat_scenes, landsat_indices, search, read_day, day_pixels, day_quality, read_quality, prefetch)  # noqa: F401 (re-exported)
 
@@ -470,6 +471,7 @@ def run_river(river, cfg, since: date | None):
 
     if history["dates"]:
         update_rainfall(river, min(history["dates"]), max(history["dates"]))
+        weather.update_temperature(ROOT, river, min(history["dates"]), max(history["dates"]))
     write_web(river, cfg, segments, history, area=lay["area"])
 
 
@@ -1300,6 +1302,9 @@ def write_web(river, cfg, segments, history, area):
         if v and d > dates[-1] and standin and standin["used"]]
     # When the weed season usually takes off and peaks, and where this one is.
     out["season"] = season_forecast(dates, river_pct, cfg["season"]) if cfg.get("season") else None
+    # Weather beside the weed: growth against temperature, seasons against monsoon rain.
+    out["weather"] = weather.summary(dates, river_pct, rain, weather.load_temperature(ROOT, river["id"]),
+                                     (out["season"] or {}).get("seasons"))
     if look:
         out["outlook"] = look
     cal = calibrate_radar({**history, "dates": {d: history["dates"][d] for d in dates}}, rad) if rad else None

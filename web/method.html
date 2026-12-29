@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method and accuracy | River Watch</title>
+<meta name="description" content="How River Watch measures water hyacinth on Pune's rivers and lakes from Sentinel-2 images: the equations, the assumptions, the comparison with Landsat and radar, and the known limits.">
+<link rel="canonical" href="https://rig-consultancy.github.io/river-watch/method.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="River Watch">
+<meta property="og:title" content="River Watch: method and accuracy">
+<meta property="og:description" content="The equations, the assumptions, the comparison with Landsat and radar, and the known limits.">
+<meta property="og:url" content="https://rig-consultancy.github.io/river-watch/method.html">
+<meta property="og:image" content="https://rig-consultancy.github.io/river-watch/preview/all.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="report.css">
+</head>
+<body class="report">
+<div class="report-controls no-print">
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="mr" lang="mr">मराठी</button>
+  </div>
+  <button type="button" class="btn" id="print" data-i18n="r_print">Print / save as PDF</button>
+  <a class="btn" id="back" href="./" data-i18n="r_back">Back to dashboard</a>
+</div>
+
+<main class="sheet method">
+  <h1 data-i18n="m_title">Method and accuracy</h1>
+  <p class="lead" data-i18n="m_lead"></p>
+  <p class="hint" id="updated"></p>
+
+  <h2 data-i18n="m_short_h"></h2>
+  <p data-i18n="m_short_1"></p>
+  <p data-i18n="m_short_2"></p>
+
+  <h2 data-i18n="m_steps_h"></h2>
+  <ol>
+    <li data-i18n-html="m_step_1"></li>
+    <li data-i18n-html="m_step_2"></li>
+    <li data-i18n-html="m_step_3"></li>
+    <li><span data-i18n-html="m_step_4"></span>
+      <p class="eq">NDVI = (NIR − Red) / (NIR + Red)</p></li>
+    <li><span data-i18n-html="m_step_5"></span>
+      <p class="eq">f = B<sub>w</sub>(N − N<sub>w</sub>) / [B<sub>m</sub>(N<sub>m</sub> − N) + B<sub>w</sub>(N − N<sub>w</sub>)]</p>
+      <p class="hint" data-i18n-html="m_eq_where"></p></li>
+    <li data-i18n-html="m_step_6"></li>
+  </ol>
+
+  <h2 data-i18n="m_assume_h"></h2>
+  <ul>
+    <li data-i18n="m_assume_1"></li>
+    <li data-i18n="m_assume_2"></li>
+    <li data-i18n="m_assume_3"></li>
+  </ul>
+
+  <h2 data-i18n="m_acc_h"></h2>
+  <p data-i18n="m_acc_intro"></p>
+  <div class="table-scroll"><table id="acc"><thead><tr>
+    <th data-i18n="m_col_body"></th><th data-i18n="m_col_pairs"></th><th data-i18n="m_col_err"></th><th data-i18n="m_col_bias"></th>
+    <th data-i18n="m_col_r"></th><th data-i18n="m_col_radar"></th><th data-i18n="m_col_noise"></th><th data-i18n="m_col_planted"></th><th data-i18n="m_col_mat"></th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="hint" data-i18n="m_acc_note"></p>
+
+  <h2 data-i18n="m_plots_h"></h2>
+  <p data-i18n="m_plots_intro"></p>
+  <div class="scatter-grid" id="plots"></div>
+
+  <h2 data-i18n="m_planted_h"></h2>
+  <p data-i18n="m_planted_intro"></p>
+  <div class="table-scroll"><table id="planted"><thead></thead><tbody></tbody></table></div>
+  <p class="hint" data-i18n="m_planted_note"></p>
+
+  <h2 data-i18n="m_limits_h"></h2>
+  <ul>
+    <li data-i18n-html="m_limit_1"></li>
+    <li data-i18n-html="m_limit_2"></li>
+    <li data-i18n-html="m_limit_3"></li>
+    <li data-i18n-html="m_limit_4"></li>
+    <li data-i18n-html="m_limit_5"></li>
+    <li data-i18n-html="m_limit_6"></li>
+  </ul>
+
+  <h2 data-i18n="m_data_h"></h2>
+  <p><span data-i18n="m_data"></span> <span id="zips"></span></p>
+  <p data-i18n-html="m_code"></p>
+  <p data-i18n-html="m_cite"></p>
+  <p class="credits" data-i18n="credits"></p>
+</main>
+<div class="tooltip" id="tip" role="status" aria-live="polite" hidden></div>
+
+<script src="i18n.js"></script>
+<script src="plots.js"></script>
+<script src="method.js"></script>
+<script src="count.js" defer></script>
+</body>
+</html>

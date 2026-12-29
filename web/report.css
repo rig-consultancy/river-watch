@@ -37,3 +37,17 @@
   .sheet { border: 0; margin: 0; padding: 0; max-width: none; }
   .tile { border-color: #ccc; }
 }
+
+/* Method and accuracy page */
+.method { max-width: 960px; }
+.method h1 { font-size: 24px; margin: 0 0 8px; }
+.method h2 { font-size: 17px; margin: 28px 0 8px; }
+.method p, .method li { max-width: 72ch; }
+.method li { margin-bottom: 8px; }
+.method .lead { font-size: 16px; }
+.method .eq { margin: 6px 0; padding: 8px 12px; border: 1px solid var(--grid); border-radius: 8px; font-family: ui-serif, Georgia, serif; font-size: 16px; overflow-x: auto; }
+.method .muted { color: var(--text-muted); }
+.scatter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.scatter-grid figure { margin: 0; min-width: 0; break-inside: avoid; }
+.scatter-grid figcaption { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+.chart.square { height: 270px; }

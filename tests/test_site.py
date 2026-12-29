@@ -18,6 +18,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "pipeline"))
 WEB = ROOT / "web"
 CFG = yaml.safe_load((ROOT / "config/rivers.yaml").read_text())
 RIVERS = [r["id"] for r in CFG["rivers"] if not r.get("draft")]
@@ -47,7 +48,7 @@ def strings():
 
 def used_keys():
     keys = set()
-    for js in ("app.js", "report.js", "roadside.js", "city.js", "ward.js"):
+    for js in ("app.js", "report.js", "roadside.js", "city.js", "ward.js", "method.js", "embed.js"):
         keys |= set(re.findall(r'\bt\("(\w+)"', (WEB / js).read_text()))
     for html in WEB.glob("*.html"):
         keys |= set(re.findall(r'data-i18n(?:-html)?="(\w+)"', html.read_text()))
@@ -210,7 +211,7 @@ def test_live_site_serves_this_commit():
     """After a deploy: every page, script and data file is served, and the data is this commit's."""
     import requests
     base = os.environ["SITE_URL"].rstrip("/") + "/"
-    for page in ("", "report.html", "roadside.html", "city.html", "clearing-check.html", "ward.html", "app.js", "report.js", "roadside.js", "city.js", "ward.js", "i18n.js", "style.css", "report.css", "roadside.css", "city.css"):
+    for page in ("", "method.html", "method.js", "plots.js", "sitemap.xml", "preview/all.png", "places/", *(f"places/{r}.html" for r in RIVERS), *(f"download/{r}.zip" for r in RIVERS), "report.html", "roadside.html", "city.html", "clearing-check.html", "ward.html", "app.js", "report.js", "roadside.js", "city.js", "ward.js", "i18n.js", "style.css", "report.css", "roadside.css", "city.css"):
         r = requests.get(base + page, timeout=30)
         assert r.status_code == 200, (page, r.status_code)
         if page.endswith(".js"):
@@ -253,3 +254,82 @@ def test_installable_app_files():
     shell = re.search(r"const SHELL = \[(.*?)\];", (WEB / "sw.js").read_text(), re.S).group(1)
     for f in re.findall(r'"([^"]+)"', shell):
         assert f == "./" or (WEB / f).exists(), f
+
+
+@pytest.mark.parametrize("river", RIVERS)
+def test_published_weather_comparison(river):
+    w = json.loads((WEB / f"data/{river}.json").read_text())["weather"]
+    lo, hi = w["temp_correlation_range"]
+    assert -1 <= lo <= w["temp_correlation"] <= hi <= 1 and len(w["pairs"]) >= 30
+    # Only the weed season: a monsoon flood clears the river whatever the temperature.
+    assert not any("06-15" < p["date"][5:] < "10-01" for p in w["pairs"])
+
+
+def test_place_pages_downloads_and_pictures(tmp_path, monkeypatch):
+    """Every water body gets a complete download, and every page links only to files that exist."""
+    pytest.importorskip("PIL")
+    import csv
+    import io
+    import zipfile
+    import site_pages
+    monkeypatch.setattr(site_pages, "WEB", tmp_path)
+    for f in WEB.iterdir():
+        if f.name not in (*site_pages.GENERATED, "sitemap.xml"):
+            (tmp_path / f.name).symlink_to(f)
+    site_pages.main()
+    for r in RIVERS:
+        d = json.loads((WEB / f"data/{r}.json").read_text())
+        with zipfile.ZipFile(tmp_path / f"download/{r}.zip") as z:
+            files = {n.split("/")[-1]: z.read(n).decode() for n in z.namelist()}
+        guide = files.pop("README.txt")
+        columns = guide.split("COLUMNS")[1]
+        for name, text in files.items():
+            assert name in guide
+            if name.endswith(".csv"):
+                rows = list(csv.reader(io.StringIO(text)))
+                assert all(len(x) == len(rows[0]) for x in rows)
+                assert all(re.search(rf"\b{c}\b", columns) for c in rows[0]), (name, rows[0])
+        assert len(files["dates.csv"].splitlines()) == len(d["series"]) + 1
+        assert len(files["stretches.csv"].splitlines()) == len(d["series"]) * len(d["segments"]["features"]) + 1
+        assert (tmp_path / f"preview/{r}.png").stat().st_size < 300_000  # WhatsApp drops large previews
+    for f in (tmp_path / "places").glob("*.html"):
+        for href in re.findall(r'(?:href|src)="([^"#]+)"', f.read_text()):
+            if not href.startswith("http"):
+                assert (f.parent / href.split("?")[0]).exists(), (f.name, href)
+    sitemap = re.findall(r"<loc>(.*?)</loc>", (tmp_path / "sitemap.xml").read_text())
+    assert len(sitemap) == len(set(sitemap)) == 4 + len(list((tmp_path / "places").glob("*.html")))
+
+
+def test_telegram_posts_each_alert_once(tmp_path):
+    import telegram
+    cfg = {"rivers": [{"id": "r", "name": "River", "name_mr": "नदी"}]}
+    (tmp_path / "data").mkdir()
+
+    def publish(*alerts):
+        (tmp_path / "data/r.json").write_text(json.dumps({
+            "alerts": [{"type": k, "segment": s, "date": d, "from_date": "2026-01-01", "from_pct": 5, "to_pct": 30} for k, s, d in alerts],
+            "segments": {"features": [{"properties": {"id": i, "place": f"P{i}"}} for i in range(3)]}}))
+    posts, sent, today = [], tmp_path / "sent.json", date(2026, 2, 1)
+    go = lambda post=posts.append: telegram.run(cfg, tmp_path, sent, post, today)
+    publish(("above", 0, "2026-01-20"))
+    assert go() == 1 and "switched on" in posts[0] and "P0" not in posts[0]  # no old alerts on the first run
+    assert go() == 0
+    # Both kinds on one stretch: said once. A clean-up and an old alert: not posted.
+    publish(("above", 0, "2026-01-20"), ("above", 1, "2026-01-30"), ("spread", 1, "2026-01-30"), ("cleanup", 2, "2026-01-30"), ("above", 2, "2025-11-01"))
+
+    def fails(_):
+        raise RuntimeError("down")
+    with pytest.raises(RuntimeError):
+        go(fails)
+    assert go() == 1 and posts[-1].count("Near P1") == 1 and "P2" not in posts[-1] and "नदी" in posts[-1]
+    assert go() == 0
+
+
+def test_telegram_is_silent_without_a_bot(monkeypatch, capsys):
+    import telegram
+    for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(sys, "argv", ["telegram.py"])
+    monkeypatch.setattr(telegram, "send", lambda *a: pytest.fail("posted without a bot"))
+    telegram.main()
+    assert "nothing posted" in capsys.readouterr().out
