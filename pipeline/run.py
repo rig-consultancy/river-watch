@@ -415,7 +415,9 @@ def run_river(river, cfg, since: date | None):
     rebuild_from = None
     layout = {"n_segments": len(segments), "river_area": area_id}
     old_layout = {k: history.get(k) for k in layout}
-    if history["dates"] and (old_layout != layout or history.get("method", 1) != METHOD):
+    # A river's mat_ndvi changes its figures too (a history written before it was stored counts as current).
+    mat_changed = history.get("mat_ndvi", det["mat_ndvi"]) != det["mat_ndvi"]
+    if history["dates"] and (old_layout != layout or history.get("method", 1) != METHOD or mat_changed):
         # Every stored number depends on which pixels count and how, so recompute all of it.
         # Radar only depends on which pixels count.
         old = list(history["dates"]) + history["skipped"] + list(history.get("radar", {}))
@@ -423,7 +425,7 @@ def run_river(river, cfg, since: date | None):
         print(f"  pixel layout or method changed; rebuilding history from {rebuild_from}")
         radar = {} if old_layout != layout else {k: history[k] for k in ("radar", "radar_skipped") if k in history}
         history = {"dates": {}, "skipped": [], **radar}
-    history.update(layout, method=METHOD)
+    history.update(layout, method=METHOD, mat_ndvi=det["mat_ndvi"])
 
     def save():
         hist_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1369,6 +1371,9 @@ def stretch_name(p, lang="en"):
     return f"भाग {p['id'] + 1}" if lang == "mr" else f"Stretch {p['id'] + 1}"
 
 
+FEED_PER_BODY = 40
+
+
 def write_feed(cfg):
     """web/feed.xml: every river's alerts as one Atom feed, for feed readers and feed-to-email
     services. Built only from the published data, so it changes only when an alert does."""
@@ -1381,7 +1386,8 @@ def write_feed(cfg):
         d = json.loads(path.read_text())
         props = {f["properties"]["id"]: f["properties"] for f in d["segments"]["features"]}
         a_pct = (d.get("outlook") or {}).get("alert_pct", cfg["outlook"]["alert_pct"])
-        for al in d.get("alerts", []):
+        # Newest per water body, so a river with many alerts (the Bhima) can't push the others out.
+        for al in sorted(d.get("alerts", []), key=lambda a: a["date"], reverse=True)[:FEED_PER_BODY]:
             p = props[al["segment"]]
             en, mr = (w.format(a=a_pct, **al) for w in ALERT_WORDS[al["type"]])
             link = f"{SITE}?river={river['id']}&stretch={al['segment'] + 1}"
@@ -1393,7 +1399,6 @@ def write_feed(cfg):
     <summary>{escape(f"{en} ({al['from_date']} to {al['date']}). {river.get('name_mr', '')}, {stretch_name(p, 'mr')}: {mr}.")}</summary>
   </entry>"""))
     entries.sort(key=lambda e: e[0], reverse=True)
-    entries = entries[:100]
     updated = entries[0][0] if entries else "2026-01-01"
     text = f"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">

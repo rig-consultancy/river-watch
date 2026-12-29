@@ -3,8 +3,9 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24490437.svg)](https://doi.org/10.5281/zenodo.24490437)
 
 Automatic satellite monitoring of water hyacinth (floating vegetation) and muddy water on Pune's
-rivers: the Mula-Mutha, Pawana and Indrayani, from 2017. No manual steps: a scheduled job downloads
-new Sentinel-2 images, analyses the rivers, and republishes the dashboard and monthly reports.
+rivers and lakes from 2017: the Mula-Mutha, Pawana, Indrayani, the Mula upstream of the city, the
+Bhima near Daund, Khadakwasla Reservoir, Pashan Lake and the Katraj Lakes. No manual steps: a
+scheduled job downloads new Sentinel-2 images, analyses them, and republishes the dashboard and monthly reports.
 
 Copyright RIG Consultancy, all rights reserved (see LICENSE).
 
@@ -34,7 +35,7 @@ tests/                      uv run pytest: calculations and the published data
   classification layer, dates where under 60% of the river is visible are skipped, and the quality
   filter sets aside cloud-affected readings. The tile limit was 40% all year until Dec 2026, which
   threw away images clear over Pune, such as 29 Nov 2026. Raising it added 120 dry-season images
-  across the six water bodies since 2017 (28 then set aside by the quality filter), as steady as the
+  across the six water bodies watched then since 2017 (28 then set aside by the quality filter), as steady as the
   rest: the typical gap from neighbouring readings was 1.2× the old images' gap, and 16% of the new
   images jumped more than 3× it, against 17% of the old. Monsoon extras were twice as noisy and caused false lake alerts, so the monsoon
   keeps 40%.
@@ -92,11 +93,19 @@ tests/                      uv run pytest: calculations and the published data
   level too, and they do: on the Mula-Mutha (83 pairs, 2017-2026) the average difference fell from
   8.3 to 2.1 points (Pawana 8.9 to 3.1, Indrayani 7.4 to 3.3) and Landsat reads +1.3 points higher
   instead of +6.4; stretches move together with correlation 0.92 (was 0.78).
+  The upper Mula (84 pairs) differs by 1.8 points and the Bhima (126 pairs) by 3.3.
   CI adds new Landsat images on the 1st of every month (`--new`; every pair again if the river
   area changed). The dashboard's "Cross-checked by other satellites" panel shows, for Landsat and
   for the Sentinel-1 radar, the days compared, how often they moved the same way as Sentinel-2
   when it changed by 5 points or more, the typical difference, and when Landsat was last checked;
   Landsat readings are also plotted on the hyacinth chart.
+- **Adding a river** (upper Mula and Bhima, Dec 2026): add it with `draft: true`, build the history, the
+  river area and both checks, set `mat_ndvi` to the 30th percentile `synthetic_test.py` prints (run.py
+  then rebuilds the history), and look at true-colour images of its weediest dates before removing
+  `draft`. On the Bhima they show floating mats from bank to bank, piled up behind weirs, not crops on
+  a dry bed; on the upper Mula (0.71, from only 1,816 mat pixels) one mat behind a weir in early 2024.
+  Known odd reading: the upper Mula on 14 May 2022 reads far above the images around it, and the picture
+  shows mostly open water.
 - **Landsat check of muddy water:** the same pairs also compare the mean NDTI of open water seen by
   both satellites (the share above the muddiness threshold is almost always 0 here, so it can't be
   compared). Shown in the dashboard's "How the figures are checked" panel.
@@ -170,8 +179,9 @@ tests/                      uv run pytest: calculations and the published data
   reading stands among the same days of earlier seasons.
 - **Weather:** weekly change in cover between images 10-40 days apart (October to mid-June) against the
   mean temperature in between (NASA POWER), as a rank correlation whose range comes from redrawing whole
-  seasons. In December 2026 it was between -0.24 and +0.11 on the six water bodies: no useful link, and
-  the page says so. Monsoon rain against the next peak has only 9 seasons, too few for a verdict. River
+  seasons. In December 2026 it was between -0.24 and +0.11 on seven water bodies, no useful link, and
+  -0.44 on the Bhima, where cover grows in the cool months and shrinks as the hot season sets in; that
+  is a pattern in time, not proof that heat is the cause. The page words it per water body. Monsoon rain against the next peak has only 9 seasons, too few for a verdict. River
   flow and sewage are not measured.
 - **Dataset downloads:** `download/<id>.zip` per water body: dates, stretches, events, the Landsat check,
   the map and a column guide. No open licence is set, and the guide says to ask before republishing.

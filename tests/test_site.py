@@ -240,9 +240,14 @@ def test_alert_feed_matches_the_published_alerts():
     ns = {"a": "http://www.w3.org/2005/Atom"}
     feed = ET.parse(WEB / "feed.xml").getroot()
     ids = {e.find("a:id", ns).text for e in feed.findall("a:entry", ns)}
-    want = {f"tag:rig-consultancy.github.io,2026:river-watch/{r}/{a['type']}/{a['segment']}/{a['date']}"
-            for r in RIVERS for a in json.loads((WEB / f"data/{r}.json").read_text())["alerts"]}
-    assert ids == set(sorted(want)[-100:]) if len(want) > 100 else ids == want
+    for r in RIVERS:
+        alerts = json.loads((WEB / f"data/{r}.json").read_text())["alerts"]
+        want = {f"tag:rig-consultancy.github.io,2026:river-watch/{r}/{a['type']}/{a['segment']}/{a['date']}": a["date"]
+                for a in alerts}
+        got = {i for i in ids if f"river-watch/{r}/" in i}
+        assert got <= set(want) and len(got) == min(len(want), 40)  # run.py FEED_PER_BODY
+        left_out = [d for i, d in want.items() if i not in got]
+        assert not left_out or max(left_out) <= min(want[i] for i in got)  # only the oldest
 
 
 def test_installable_app_files():

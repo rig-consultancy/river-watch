@@ -25,6 +25,22 @@
    "version": "23a79e20efe5"
   },
   {
+   "id": "mula-upstream",
+   "name": "Mula (upstream of Pune)",
+   "name_mr": "मुळा (पुण्याच्या वरच्या भागात)",
+   "kind": "river",
+   "latest_date": "2026-12-29",
+   "version": "66d89c82e897"
+  },
+  {
+   "id": "bhima-daund",
+   "name": "Bhima (near Daund)",
+   "name_mr": "भीमा (दौंडजवळ)",
+   "kind": "river",
+   "latest_date": "2026-12-29",
+   "version": "1433a5dfbb95"
+  },
+  {
    "id": "khadakwasla-reservoir",
    "name": "Khadakwasla Reservoir",
    "name_mr": "खडकवासला जलाशय",

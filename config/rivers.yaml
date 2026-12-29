@@ -23,6 +23,20 @@ rivers:
     osm_names: "Indrayani|इंद्रायणी"
     mat_ndvi: 0.84            # NDVI of a pixel fully covered by a mat (see synthetic_test.py)
 
+  - id: mula-upstream
+    name: Mula (upstream of Pune)
+    name_mr: मुळा (पुण्याच्या वरच्या भागात)
+    bbox: [73.53, 18.52, 73.722, 18.60]
+    osm_names: "^Mula$"
+    mat_ndvi: 0.71            # NDVI of a pixel fully covered by a mat (see synthetic_test.py)
+
+  - id: bhima-daund
+    name: Bhima (near Daund)
+    name_mr: भीमा (दौंडजवळ)
+    bbox: [74.35, 18.43, 74.65, 18.59]
+    osm_names: "^Bhima"
+    mat_ndvi: 0.79            # NDVI of a pixel fully covered by a mat (see synthetic_test.py)
+
   # Lakes and reservoirs (kind: lake): the OSM outline (osm_ids) is cut into square zones of zone_m
   # instead of 500 m river stretches; the water area inside it still comes from the images.
   - id: khadakwasla-reservoir

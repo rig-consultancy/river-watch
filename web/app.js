@@ -712,6 +712,7 @@ function drawTiles() {
 // ---------- regions table ----------
 function drawRegions() {
   const feats = current.segments.features.map((f) => f.properties);
+  $("regions-note").hidden = !feats.some((p) => p.regions.length > 1); // the note is about border stretches
   $("regions").querySelector("tbody").innerHTML = current.regions.map((r) => {
     const rows = r.series, now = rows[rows.length - 1];
     const yr = now && closestTo(rows, toT(now.date) - 365 * dayMs, 21);

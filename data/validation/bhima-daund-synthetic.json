@@ -1,0 +1,107 @@
+{
+ "dates": [
+  "2017-11-16",
+  "2019-04-10",
+  "2019-11-11",
+  "2020-10-31",
+  "2020-12-20",
+  "2021-10-26",
+  "2022-12-20",
+  "2025-12-04"
+ ],
+ "mat_ndvi_percentiles": {
+  "10": 0.72,
+  "30": 0.788,
+  "50": 0.824
+ },
+ "mat_ndvi": 0.79,
+ "pure_mat_pixels": 310199,
+ "brightness": {
+  "mat": 0.35,
+  "water": 0.1,
+  "tried": [
+   0.5,
+   2.0
+  ]
+ },
+ "big_m2": 1000,
+ "by_size": [
+  {
+   "m2": 100,
+   "trials": 150,
+   "found_share": 1.055,
+   "found_share_range": [
+    0.691,
+    1.481
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 2.387
+  },
+  {
+   "m2": 300,
+   "trials": 151,
+   "found_share": 1.033,
+   "found_share_range": [
+    0.805,
+    1.275
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.746
+  },
+  {
+   "m2": 1000,
+   "trials": 148,
+   "found_share": 0.992,
+   "found_share_range": [
+    0.873,
+    1.113
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.37
+  },
+  {
+   "m2": 3000,
+   "trials": 150,
+   "found_share": 0.974,
+   "found_share_range": [
+    0.904,
+    1.042
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.22
+  },
+  {
+   "m2": 10000,
+   "trials": 148,
+   "found_share": 0.95,
+   "found_share_range": [
+    0.916,
+    0.984
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.089
+  }
+ ],
+ "big_by_confidence": {
+  "high": {
+   "trials": 392,
+   "found_share": 0.957,
+   "found_share_range": [
+    0.908,
+    1.005
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.138
+  },
+  "medium": {
+   "trials": 54,
+   "found_share": 0.965,
+   "found_share_range": [
+    0.923,
+    1.007
+   ],
+   "seen_share": 1.0,
+   "old_rule_found_share": 1.13
+  }
+ }
+}
