@@ -732,6 +732,38 @@ function drawRegions() {
     b.addEventListener("click", () => selectSegment(+b.dataset.seg, true)));
 }
 
+// ---------- where to clear first, where the weed starts ----------
+// Both lists and their tests on past seasons come from pipeline/planner.py; they follow the area and ward picked.
+function drawPlan() {
+  const props = new Map(current.segments.features.map((f) => [f.properties.id, f.properties]));
+  const where = (p) => `<td><button type="button" class="linkish" data-seg="${p.id}">${segName(p)}</button><small>${p.wards.join(" / ") || segAreaLabel(p)}</small></td>`;
+  const fill = (id, rows) => {
+    const table = $(id);
+    table.parentElement.hidden = !rows.length;
+    table.querySelector("tbody").innerHTML = rows.join("");
+    table.querySelectorAll("button[data-seg]").forEach((b) => b.addEventListener("click", () => selectSegment(+b.dataset.seg, true)));
+  };
+  const pl = current.plan;
+  // The number is the place in the whole water body's order, also when one ward is picked.
+  const rows = (pl?.stretches || []).map((r, i) => ({ ...r, rank: i + 1, p: props.get(r.segment) })).filter((r) => inView(r.p)).slice(0, 8);
+  $("pl-text").textContent = !pl ? t("pl_reservoir") : !pl.ok ? t(pl.why === "few" ? "pl_few" : "pl_weak")
+    : !pl.active ? t("pl_season") : rows.length ? t("pl_intro") : t("pl_none");
+  fill("pl-table", rows.map((r) => `<tr><td>${nf(r.rank, 0)}</td>${where(r.p)}<td><strong>${nf(r.pct)}%</strong></td>
+    <td>${t("pl_ha_val", { v: nf(r.ha) })}</td><td>${t("pl_ha_val", { v: nf(r.room_ha) })}</td></tr>`));
+  $("pl-test").textContent = !pl?.ok ? "" : t("pl_test", { n: nf(pl.replays, 0), s: nf(pl.seasons, 0), k: nf(pl.top, 0), x: nf(pl.times_average, 2),
+    lo: nf(pl.times_average_low, 2), b: nf(pl.biggest_times_average, 2) }) + (pl.times_average_low < 1.2 ? ` ${t("pl_modest")}` : "");
+  $("pl-note").hidden = !rows.length;
+
+  const st = current.starts;
+  const early = (st?.stretches || []).map((r) => ({ ...r, p: props.get(r.segment) })).filter((r) => inView(r.p));
+  const on = (n) => fmtDate(new Date(Date.UTC(st.season, 9, 1) + n * dayMs).toISOString().slice(0, 10));
+  const about = (n) => new Date(Date.UTC(st.season, 9, 1) + n * dayMs).toLocaleDateString(locale(), { day: "numeric", month: "short", timeZone: "UTC" });
+  $("st-text").textContent = !st ? t("pl_reservoir") : !st.ok ? t("st_none") : early.length ? t("st_intro", { p: nf(st.start_pct, 0) }) : t("st_none_area");
+  fill("st-table", early.map((r) => `<tr>${where(r.p)}<td>${t("st_early_val", { a: nf(r.early, 0), n: nf(st.seasons, 0) })}</td><td>${about(r.day)}</td>
+    <td>${r.this_season == null ? t("st_notyet") : on(r.this_season)}</td></tr>`));
+  $("st-test").textContent = early.length ? t("st_test", { x: nf(st.times_chance) }) : "";
+}
+
 // ---------- ward league table ----------
 let wardSort = "now";
 const wardChange = (w) => (w.now == null || w.last_year == null ? null : +(w.now - w.last_year).toFixed(1));
@@ -1167,6 +1199,7 @@ function renderAll(fit) {
   document.querySelectorAll("[data-list]").forEach((b) => b.classList.toggle("on", b.dataset.list === listMode));
   drawList();
   drawRegions();
+  drawPlan();
   drawWards();
   drawCharts();
   drawTable();

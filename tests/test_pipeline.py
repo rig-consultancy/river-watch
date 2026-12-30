@@ -5,13 +5,16 @@ Run with: uv run pytest
 
 import json
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+import planner  # noqa: E402
 import run  # noqa: E402
 
 DET = {"hyacinth_ndvi": 0.3, "water_ndwi": 0.0, "turbid_ndti": 0.05, "min_valid_fraction": 0.6,
@@ -112,6 +115,66 @@ def test_flood_verdict_thresholds():
     assert run.flood_verdict({"survived": 10, "cleared": 10, "unclear": 80})["verdict"] == "unclear"
     assert run.flood_verdict({"survived": 40, "cleared": 30, "unclear": 30})["verdict"] == "mixed"
     assert run.flood_verdict({"survived": 5, "cleared": 5, "unclear": 5}) is None  # too small
+
+
+PLANNER = yaml.safe_load((ROOT / "config/rivers.yaml").read_text())["planner"]
+
+
+def season_dates(years, step=10):
+    return [(date(y, 10, 1) + timedelta(days=d)).isoformat() for y in years for d in range(0, 250, step)]
+
+
+def test_starts_finds_the_stretches_that_fill_first_every_year():
+    dates, n = season_dates(range(2016, 2024)), 30
+    day = planner.seasons_of(dates)[1]
+    rng = np.random.default_rng(3)
+    lag = np.where(np.isin(np.arange(n), [4, 5, 6]), 30, 120) + rng.integers(0, 60, n) * ~np.isin(np.arange(n), [4, 5, 6])
+    hy = np.clip((day[:, None] - lag) * 1.0, 0, 90)
+    out = planner.starts(dates, hy, np.ones(n, bool), PLANNER["starts"])
+    assert out["ok"] and {4, 5, 6} <= {r["segment"] for r in out["stretches"]}
+    assert all(r["early"] <= out["seasons"] for r in out["stretches"])
+
+
+def test_starts_names_nothing_when_the_order_is_random():
+    dates, n = season_dates(range(2016, 2024)), 30
+    season, day = planner.seasons_of(dates)
+    rng = np.random.default_rng(3)
+    lag = {y: rng.integers(30, 200, n) for y in set(season.tolist())}
+    hy = np.array([np.clip(d - lag[int(y)], 0, 90) for y, d in zip(season, day)], float)
+    out = planner.starts(dates, hy, np.ones(n, bool), PLANNER["starts"])
+    assert not out["ok"] and out["why"] == "weak" and "stretches" not in out
+
+
+def spreading_river(years, spread):
+    """Weed at two sites: a full, closed-in mat (2-9, no open water) and young patches (30-39) beside open water."""
+    dates, n = season_dates(years), 60
+    day = planner.seasons_of(dates)[1]
+    hy = np.zeros((len(dates), n))
+    hy[:, 2:10] = 97
+    for k in range(30, 40, 2):
+        hy[:, k] = 25
+        hy[:, k + 1] = np.clip(day * 0.3, 0, 90) if spread else 0
+    touch = np.abs(np.subtract.outer(np.arange(n), np.arange(n))) == 1
+    return dates, hy, np.full(n, 4.0), touch
+
+
+def test_plan_puts_spreading_patches_before_the_biggest_and_needs_the_test_to_pass():
+    n, none = 60, lambda i: np.zeros(60, bool)
+    dates, hy, area, touch = spreading_river(range(2016, 2024), True)
+    k = next(i for i, d in enumerate(dates) if d > "2023-12-15")  # look on a day inside the season
+    dates, hy = dates[:k], hy[:k]
+    out = planner.plan(dates, hy, hy, area, touch, np.ones(n, bool), none, PLANNER["plan"])
+    assert out["ok"] and out["active"] and out["times_average_low"] > 1 > out["biggest_times_average"]
+    assert all(30 <= r["segment"] < 40 for r in out["stretches"][:5])
+    # Same answer every time, and a stretch with an unconfirmed jump or low confidence is never listed.
+    assert out == planner.plan(dates, hy, hy, area, touch, np.ones(n, bool), none, PLANNER["plan"])
+    usable = np.arange(n) != 30
+    less = planner.plan(dates, hy, hy, area, touch, usable, lambda i: np.arange(n) == 32, PLANNER["plan"])
+    assert less["ok"] and not {30, 32} & {r["segment"] for r in less["stretches"]}
+    # Nothing ever spreads: there is nothing to test the order on, so no list.
+    dates, hy, area, touch = spreading_river(range(2016, 2024), False)
+    flat = planner.plan(dates, hy, hy, area, touch, np.ones(n, bool), none, PLANNER["plan"])
+    assert not flat["ok"] and "stretches" not in flat
 
 
 def test_outlook_gives_no_number_when_monsoon_is_due():
@@ -300,7 +363,6 @@ def test_landsat_standin_line_and_out_of_sample_error(tmp_path, monkeypatch):
 
 
 def test_season_forecast_take_off_peak_and_error():
-    from datetime import date, timedelta
     dates, pct = [], []
     for y in range(2017, 2024):  # every season takes off on 15 Jan (+/- a week) and peaks mid-April
         for k in range(0, 250, 5):
@@ -328,7 +390,6 @@ def test_tile_cloud_limit_is_stricter_in_the_monsoon():
 def test_weather_summary_finds_a_planted_link_and_no_false_one():
     """Growth that follows temperature is found; growth unrelated to it isn't, and gaps don't count as data."""
     import weather
-    from datetime import date, timedelta
     rng = np.random.default_rng(1)
     days = [date(2019, 10, 1) + timedelta(days=i) for i in range(365 * 4)]
     temp = {d.isoformat(): 25 + 6 * float(np.sin(i / 20)) for i, d in enumerate(days)}

@@ -22,6 +22,7 @@ pipeline/crosscheck_landsat.py monthly (CI, 1st of the month, --new): independen
 pipeline/synthetic_test.py   yearly (CI, 15 Oct): planted-weed test on real clear images -> data/validation/
 data/regions/               PMC and PCMC ward boundaries (see its README for sources)
 pipeline/weather.py          daily temperature beside the weed: does growth go with the weather?
+pipeline/planner.py          where the weed starts each season, and which stretch to clear first
 pipeline/site_pages.py       every run, not committed: dataset ZIPs, link pictures, a page per water body and ward, sitemap
 pipeline/telegram.py         new weed alerts to a Telegram channel (off until its two secrets exist)
 web/method.html              method and accuracy: equations, assumptions, Landsat scatter plots, limits
@@ -222,6 +223,16 @@ tests/                      uv run pytest: calculations and the published data
   extending the recent trend was less accurate than this. Replaying every past date gives the
   published error (±4.8 points river-wide, ±8.5 per stretch), the likely range, and each stretch's
   chance of being above 30%. No outlook is given when the horizon falls in the monsoon.
+- **Where to clear first** (`pipeline/planner.py`): stretches with weed, ordered by how much the water
+  around each is likely to gain in a month. Two ranks are added: weed cover times the open water in the
+  stretch and its neighbours, and how much the same place gained at this time of year in other seasons.
+  Every run replays each past date (31 Oct to 9 Apr) and compares growth around the top 5 with the
+  average weedy stretch and with the 5 biggest patches. No list where that test fails or has too few
+  cases (now: Pawana, upper Mula, Katraj), nor for the Khadakwasla reservoir. The rule was picked from
+  several tried on the same seasons, so expect somewhat less in practice. It measures spread, not what
+  clearing prevents.
+- **Where the weed starts:** the stretches most often among the first 15% to reach 15% cover, tested by
+  predicting each season from the others. Dates vary by a month or so between years, so no "clear by" date is given.
 - **Radar (monsoon):** Sentinel-1 (every ~12 days, sees through clouds) gives a river-wide hyacinth
   estimate. Open water is dark in VH backscatter (~-20 dB), floating plants brighter (~-16 dB). The
   threshold is re-calibrated on every run against days when an optical image was taken within 2 days,

@@ -193,6 +193,12 @@ main { max-width: 1200px; margin: 0 auto; padding: 0 16px 48px; }
 .regions-panel .table-scroll { margin-top: 0; }
 .regions-panel tr.on td { background: var(--grid); }
 .regions-panel .hint { margin: 8px 0 0; }
+#plan .hint { margin: 8px 0 0; }
+#plan .table-scroll { max-height: none; }
+#plan td, #plan th { padding: 6px 8px; white-space: normal; }
+#pl-table td:nth-child(2), #pl-table th:nth-child(2), #st-table td:first-child, #st-table th:first-child { text-align: left; }
+#plan td .linkish { text-align: left; white-space: normal; }
+#plan td small { display: block; color: var(--text-muted); }
 .wards-panel { margin-bottom: 16px; }
 .wards-panel .panel-head { flex-wrap: wrap; gap: 8px; }
 .wards-panel .table-scroll { margin-top: 0; max-height: 480px; }
@@ -287,6 +293,7 @@ th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; b
   .hotspots { max-height: 320px; }
 }
 @media (max-width: 420px) {
+  #plan td, #plan th { padding: 6px 4px; }
   .tile-value { font-size: 22px; }
 }
 
@@ -323,3 +330,4 @@ th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; b
 .tl li.tl-cleanup::before { background: var(--water, #4b9bc8); }
 .tl-date { font-weight: 600; margin-right: 6px; white-space: nowrap; }
 @media print { .pair { break-inside: avoid; } .tl li { break-inside: avoid; } }
+.method .table-scroll { max-height: none; }

@@ -37,6 +37,7 @@ from shapely import STRtree, points
 from shapely.geometry import box, mapping, shape
 from shapely.ops import substring, unary_union
 
+import planner
 import weather
 from sources import (SCL_OK, STAC_URL, ES_URL, ES_COLLECTION, S2_ASSETS, read_band, s2_source, scene_id, read_scene,
                      QA_BAD, landsat_scenes, landsat_indices, search, read_day, day_pixels, day_quality, read_quality, prefetch)  # noqa: F401 (re-exported)
@@ -1310,6 +1311,19 @@ def write_web(river, cfg, segments, history, area):
     # Weather beside the weed: growth against temperature, seasons against monsoon rain.
     out["weather"] = weather.summary(dates, river_pct, rain, weather.load_temperature(ROOT, river["id"]),
                                      (out["season"] or {}).get("seasons"))
+    # Where the weed starts each season and which stretch to clear first, both tested on past seasons.
+    # Not on a reservoir: what turns green there first is grass on the bed its falling level exposes.
+    out["starts"] = out["plan"] = None
+    if cfg.get("planner") and not river.get("reservoir"):
+        usable = np.array([k in conf and conf[k][0] != "low" for k in range(len(segments))])
+        touch = np.array([[a is not b and a.distance(b) < 1 for b in segments] for a in segments])
+        out["starts"] = planner.starts(dates, hy, usable, cfg["planner"]["starts"])
+        noise = repeat_noise(dates, list(hy_raw))[0] or 0.0
+        def jumped(i):  # stretches whose newest reading on date i was a jump nothing had confirmed yet
+            a = max(0, i - 24)
+            return one_off_jumps(dates[a:i + 1], hy_raw[a:i + 1], qual, noise)[1]
+        out["plan"] = planner.plan(dates, hy_raw, hy, area["px"] * RES * RES / 1e4, touch, usable, jumped,
+                                   cfg["planner"]["plan"])
     if look:
         out["outlook"] = look
     cal = calibrate_radar({**history, "dates": {d: history["dates"][d] for d in dates}}, rad) if rad else None

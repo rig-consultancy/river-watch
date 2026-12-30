@@ -59,6 +59,13 @@ function render() {
   $("planted").querySelector("thead").innerHTML = `<tr><th>${t("m_col_body")}</th>${sizes.map((m) => `<th>${nf(m, 0)} m²</th>`).join("")}</tr>`;
   $("planted").querySelector("tbody").innerHTML = bodies.map((b) => `<tr><td>${nameOf(b)}</td>${b.synthetic_test.by_size.map((r) =>
     `<td>${share(r.found_share)} <span class="muted">(${nf(r.found_share_range[0] * 100, 0)}–${nf(r.found_share_range[1] * 100, 0)})</span></td>`).join("")}</tr>`).join("");
+  const times = (v) => t("m_times", { v: nf(v, 2) });
+  $("plan").querySelector("tbody").innerHTML = bodies.filter((b) => b.plan).map((b) => {
+    const p = b.plan, st = b.starts, tested = p.times_average != null;
+    const picks = tested ? `${times(p.times_average)} <span class="muted">(${nf(p.times_average_low, 2)})</span>` : t("m_plan_few");
+    return `<tr><td>${nameOf(b)}</td><td>${nf(p.replays, 0)}</td><td>${tested && !p.ok ? t("m_plan_weak", { v: picks }) : picks}</td>
+      <td>${tested ? times(p.biggest_times_average) : "–"}</td><td>${st.ok ? times(st.times_chance) : "–"}</td></tr>`;
+  }).join("");
   $("zips").innerHTML = bodies.map((b) => `<a href="download/${b.river.id}.zip" download>${nameOf(b)}</a>`).join(", ") + ".";
   drawPlots();
 }

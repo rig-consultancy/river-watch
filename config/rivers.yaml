@@ -194,6 +194,29 @@ season:
   min_images: 15
   min_seasons: 5
 
+# Where the weed starts and which stretch to clear first (pipeline/planner.py). Both are tested on past
+# seasons on every run and show no list where the test fails. Low-confidence stretches are left out.
+planner:
+  starts:
+    start_pct: 15            # a stretch starts on the first of two readings in a row at this cover
+    early_share: 0.15        # "early": among the first 15% of stretches that season
+    min_images: 12           # images a season needs
+    min_seasons: 5
+    min_stretches: 15
+    min_correlation: 0.3     # order of starting in one season against the other seasons' average order
+    min_times_chance: 1.5    # how much likelier than chance the usual early ones are to be early again
+    show: 8
+  plan:
+    from_day: 30             # days after 1 October: replayed, and shown, from 31 October ...
+    to_day: 190              # ... to 9 April; later the hot season and the first rain change the pattern
+    min_pct: 10              # a stretch needs this much cover ...
+    min_ha: 0.1              # ... and this much weed to be on the list
+    top: 5                   # picks per date in the test
+    min_candidates: 8
+    min_replays: 20
+    min_seasons: 5
+    min_times_average: 1.1   # growth around the picks against the average stretch with weed (low end of the range)
+
 # Ward league table on the dashboard. A ward's figure needs min_seen of its river area seen; "now"
 # uses readings at most now_days older than the newest image, "a year ago" the reading closest to
 # a year earlier within year_window days; the 12-month average needs min_images images.

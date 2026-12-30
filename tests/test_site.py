@@ -270,6 +270,32 @@ def test_published_weather_comparison(river):
     assert not any("06-15" < p["date"][5:] < "10-01" for p in w["pairs"])
 
 
+@pytest.mark.parametrize("river", RIVERS)
+def test_published_clearing_order_and_early_stretches(river):
+    """No list is published where its test on past seasons failed, and none names a low-confidence stretch."""
+    d, cfg = json.loads((WEB / f"data/{river}.json").read_text()), CFG["planner"]
+    segs = d["segments"]["features"]
+    plan, starts = d["plan"], d["starts"]
+    if d["river"].get("reservoir"):
+        assert plan is None and starts is None
+        return
+    for x in (plan, starts):
+        assert x["ok"] == (x["why"] is None) and x["why"] in (None, "few", "weak")
+        assert x["ok"] or "stretches" not in x
+        rows = [r["segment"] for r in x.get("stretches", [])]
+        assert len(set(rows)) == len(rows) and all(segs[k]["properties"]["confidence"] != "low" for k in rows)
+    if plan["ok"]:
+        assert plan["replays"] >= cfg["plan"]["min_replays"] and plan["times_average_low"] >= cfg["plan"]["min_times_average"]
+        assert plan["times_average"] > plan["biggest_times_average"]
+        assert plan["active"] or not plan["stretches"]
+        for r in plan["stretches"]:
+            assert r["pct"] >= cfg["plan"]["min_pct"] - 0.05 and not segs[r["segment"]]["properties"]["unconfirmed"]
+            assert 0 < r["ha"] <= segs[r["segment"]]["properties"]["area_ha"] + 0.1
+    if starts["ok"]:
+        assert starts["correlation"] >= cfg["starts"]["min_correlation"] and starts["times_chance"] >= cfg["starts"]["min_times_chance"]
+        assert all(3 <= r["early"] <= starts["seasons"] for r in starts["stretches"])
+
+
 def test_place_pages_downloads_and_pictures(tmp_path, monkeypatch):
     """Every water body gets a complete download, and every page links only to files that exist."""
     pytest.importorskip("PIL")

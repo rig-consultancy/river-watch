@@ -123,6 +123,19 @@ function mapSvg(w) {
       .map(([c, lab]) => `<span><i class="sw" style="background:${c}"></i>${lab}</span>`).join("")}</div>`;
 }
 
+// The ward's stretches in the clearing order (pipeline/planner.py), and those that usually fill first.
+function planHtml(w, props) {
+  const pl = data.plan, mine = (pl?.stretches || []).map((r, i) => ({ ...r, rank: i + 1 })).filter((r) => w.segments.includes(r.segment)).slice(0, 8);
+  const early = (data.starts?.stretches || []).filter((r) => w.segments.includes(r.segment));
+  if (!mine.length && !early.length) return "";
+  return `<section class="r-block"><h2>${t(mine.length ? "wr_plan" : "st_title")}</h2>
+    ${mine.length ? `<table><thead><tr><th>${t("pl_where")}</th><th>${t("wr_plan_rank")}</th><th>${t("pl_now")}</th><th>${t("pl_ha")}</th><th>${t("pl_room")}</th></tr></thead><tbody>
+      ${mine.map((r) => `<tr><td>${esc(segName(props.get(r.segment)))}</td><td>${nf(r.rank, 0)}</td><td><strong>${pct(r.pct)}</strong></td>
+        <td>${t("pl_ha_val", { v: nf(r.ha) })}</td><td>${t("pl_ha_val", { v: nf(r.room_ha) })}</td></tr>`).join("")}</tbody></table>
+      <p class="hint">${t("pl_intro")} ${pl.times_average_low < 1.2 ? t("pl_modest") : ""} ${t("pl_note")}</p>` : ""}
+    ${early.length ? `<p>${t("wr_starts", { list: early.map((r) => `${esc(segName(props.get(r.segment)))} (${t("st_early_val", { a: nf(r.early, 0), n: nf(data.starts.seasons, 0) })})`).join(", ") })}</p>` : ""}</section>`;
+}
+
 function render() {
   const w = data.wards.find((x) => keyOf(x) === state.ward);
   if (!w) { $("sheet").innerHTML = `<p>${t("r_no_data")}</p>`; return; }
@@ -161,6 +174,7 @@ function render() {
     <section class="r-block"><h2>${t("wr_map")}</h2>${mapSvg(w)}</section>
     <section class="r-block"><h2>${t("wr_trend")}</h2>${trendSvg(wardSeries(w, props))}</section>
 
+    ${planHtml(w, props)}
     <section class="r-block"><h2>${t("wr_stretches")}</h2>
       <table><thead><tr><th>${t("r_stretch")}</th><th>${t("w_now")}</th><th>${t("r_latest")}</th><th>${t("f_conf")}</th><th>${t("wr_notes")}</th></tr></thead><tbody>
       ${stretches.map((p) => `<tr><td>${esc(segName(p))}</td>
