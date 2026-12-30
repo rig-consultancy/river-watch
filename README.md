@@ -104,8 +104,11 @@ tests/                      uv run pytest: calculations and the published data
   then rebuilds the history), and look at true-colour images of its weediest dates before removing
   `draft`. On the Bhima they show floating mats from bank to bank, piled up behind weirs, not crops on
   a dry bed; on the upper Mula (0.71, from only 1,816 mat pixels) one mat behind a weir in early 2024.
-  Known odd reading: the upper Mula on 14 May 2022 reads far above the images around it, and the picture
-  shows mostly open water.
+  14 May 2022 reads far too high in the Mula's raw history: heavy haze (0.84), which the quality filter
+  already leaves out of the site.
+- **Marathi place names:** from OpenStreetMap; `data/rivers/names_mr.json` adds common spellings it lacks,
+  typed by hand and not checked against an official list. Unsure ones (Ainalwasti, Mulkhed, Wasavewadi)
+  stay in English.
 - **Landsat check of muddy water:** the same pairs also compare the mean NDTI of open water seen by
   both satellites (the share above the muddiness threshold is almost always 0 here, so it can't be
   compared). Shown in the dashboard's "How the figures are checked" panel.

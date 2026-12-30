@@ -483,6 +483,8 @@ def segment_places(river, segments, max_dist_m=3000):
     if not path.exists():
         return [(None, None, None)] * len(segments)
     feats = json.loads(path.read_text())["features"]
+    # Marathi names OpenStreetMap lacks, added by hand; its own name wins once it has one.
+    ours = json.loads((ROOT / "data/rivers/names_mr.json").read_text())
     pts = [to_utm(shape(f["geometry"])) for f in feats]
     tree = STRtree(pts)
     names = []
@@ -491,10 +493,11 @@ def segment_places(river, segments, max_dist_m=3000):
             else seg.interpolate(0.5, normalized=True)
         j = tree.nearest(mid)
         p = feats[j]["properties"]
+        mr = p.get("name_mr") or ours.get(p["name"])
         dist = pts[j].distance(mid)
         # Within reach: "Near X". Further out (sparse villages): the nearest place and how far.
-        names.append((p["name"], p.get("name_mr"), None) if dist <= max_dist_m
-                     else (None, None, {"name": p["name"], "name_mr": p.get("name_mr"), "km": round(dist / 1000, 1)}))
+        names.append((p["name"], mr, None) if dist <= max_dist_m
+                     else (None, None, {"name": p["name"], "name_mr": mr, "km": round(dist / 1000, 1)}))
     return names
 
 

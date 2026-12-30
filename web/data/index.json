@@ -6,7 +6,7 @@
    "name_mr": "मुळा-मुठा (पुणे)",
    "kind": "river",
    "latest_date": "2026-12-29",
-   "version": "c547c76a4d1c"
+   "version": "9ed2efa9c31d"
   },
   {
    "id": "pawana-pcmc",
@@ -22,7 +22,7 @@
    "name_mr": "इंद्रायणी (देहू-आळंदी)",
    "kind": "river",
    "latest_date": "2026-12-29",
-   "version": "23a79e20efe5"
+   "version": "cbedf26d6329"
   },
   {
    "id": "mula-upstream",
@@ -30,7 +30,7 @@
    "name_mr": "मुळा (पुण्याच्या वरच्या भागात)",
    "kind": "river",
    "latest_date": "2026-12-29",
-   "version": "66d89c82e897"
+   "version": "12570ebbb526"
   },
   {
    "id": "bhima-daund",
@@ -38,7 +38,7 @@
    "name_mr": "भीमा (दौंडजवळ)",
    "kind": "river",
    "latest_date": "2026-12-29",
-   "version": "1433a5dfbb95"
+   "version": "a6b9a3863235"
   },
   {
    "id": "khadakwasla-reservoir",
