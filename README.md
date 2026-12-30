@@ -7,7 +7,8 @@ rivers and lakes from 2017: the Mula-Mutha, Pawana, Indrayani, the Mula upstream
 Bhima near Daund, Khadakwasla Reservoir, Pashan Lake and the Katraj Lakes. No manual steps: a
 scheduled job downloads new Sentinel-2 images, analyses them, and republishes the dashboard and monthly reports.
 
-Copyright RIG Consultancy, all rights reserved (see LICENSE).
+Copyright RIG Consultancy. Code: all rights reserved. Downloadable datasets: CC BY 4.0, their map files ODbL
+(see LICENSE).
 
 ## How it works
 
@@ -187,7 +188,8 @@ tests/                      uv run pytest: calculations and the published data
   is a pattern in time, not proof that heat is the cause. The page words it per water body. Monsoon rain against the next peak has only 9 seasons, too few for a verdict. River
   flow and sewage are not measured.
 - **Dataset downloads:** `download/<id>.zip` per water body: dates, stretches, events, the Landsat check,
-  the map and a column guide. No open licence is set, and the guide says to ask before republishing.
+  the map and a column guide. The figures are CC BY 4.0 (since 30 Dec 2026); `stretches.geojson` and
+  `stretch-list.csv` are built on OpenStreetMap, so they are ODbL. The code stays all rights reserved.
 - **Pages for searches and link pictures:** `places/` has a plain page per water body and per ward with the
   latest figures, `preview/` the picture shown beside a shared link, `sitemap.xml` lists them all. (No
   robots.txt: crawlers read it only at the root of a domain, which GitHub Pages projects don't have.)

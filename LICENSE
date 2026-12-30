@@ -4,7 +4,17 @@ This repository is published for transparency so that anyone can see how the Riv
 are produced. No licence is granted to copy, modify, distribute or use this code, in whole or in
 part, without prior written permission. For licensing or services, contact info.rigconsultancy@gmail.com.
 
-Data used and produced here carry their own terms:
+River Watch datasets: the weed, muddy-water and event figures offered for download on the River Watch
+website (the ZIP file of each river and lake, and the dashboard's CSV files) are licensed under Creative
+Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Credit: "River Watch, RIG Consultancy, https://doi.org/10.5281/zenodo.24490437".
+In those downloads, stretches.geojson and stretch-list.csv (and the dashboard's GeoJSON file) are built on
+OpenStreetMap outlines and place names, so they are available under the Open Database License (ODbL) 1.0,
+https://opendatacommons.org/licenses/odbl/1-0/, credit also "© OpenStreetMap contributors".
+This covers nothing else: not the code, the website's text and design, the reports, or the roadside and
+city pages with their images.
+
+Data used here carry their own terms:
 - Sentinel-1 and Sentinel-2 data: Copernicus, free for any use with attribution
   ("Contains modified Copernicus Sentinel data").
 - River outlines and place names: © OpenStreetMap contributors, ODbL.

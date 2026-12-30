@@ -78,10 +78,14 @@ RIG Consultancy ({year}). River Watch: automated Sentinel-2 monitoring of water 
 on Pune's rivers. https://doi.org/{doi}. {name}, figures up to {latest}.
 
 TERMS
-Copyright RIG Consultancy, all rights reserved. No open data licence has been set: please ask before
-republishing the files or building on them ({contact}).
-Contains modified Copernicus Sentinel data. River outlines and place names (c) OpenStreetMap contributors,
-ODbL. Landsat: USGS/NASA. Ward boundaries: DataMeet (PMC 2022: SeerMaps for Nikhil VJ, MIT; PCMC: CC BY-SA 2.5 India).
+dates.csv, stretches.csv, events.csv, landsat-check.csv: (c) RIG Consultancy, Creative Commons Attribution
+4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+You may share and adapt them, also commercially, if you give credit, link the licence and say what you
+changed. Credit: "River Watch, RIG Consultancy, https://doi.org/{doi}".
+stretches.geojson, stretch-list.csv: built on OpenStreetMap outlines and place names, so available under the
+Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/
+Credit also "(c) OpenStreetMap contributors".
+Contains modified Copernicus Sentinel data. Landsat: USGS/NASA. Ward boundaries: DataMeet (PMC 2022: SeerMaps for Nikhil VJ, MIT; PCMC: CC BY-SA 2.5 India).
 """
 
 
@@ -104,10 +108,9 @@ def dataset(d):
     """The files of one water body's download, as {name: text}."""
     sh, props = d["segment_history"], [f["properties"] for f in d["segments"]["features"]]
     jumps = {tuple(x) for x in sh["one_off"]}
-    contact = re.search(r"contact (\S+@\S+?)\.?\s", (ROOT / "LICENSE").read_text()).group(1)
     return {
         "README.txt": GUIDE.format(name=d["river"]["name"], latest=d["latest_date"], site=SITE, doi=DOI,
-                                   year=d["latest_date"][:4], contact=contact),
+                                   year=d["latest_date"][:4]),
         "dates.csv": table(["date", "weed_pct", "weed_low", "weed_high", "weed_km2", "open_water_pct", "muddiness_ndti",
                             "clear_share", "sentinel2_image"],
                            [[s["date"], s["hyacinth_pct"], *s["range"], s["hyacinth_km2"], s["open_water_pct"],
@@ -277,6 +280,7 @@ def body_page(d, ward_pages):
 <p class="lead"><strong>{last['hyacinth_pct']:.1f}%</strong> of the water was covered by floating weed on {nice_date(last['date'])} (likely between {last['range'][0]:.1f}% and {last['range'][1]:.1f}%).{f" A year earlier it was {ago['hyacinth_pct']:.1f}% ({nice_date(ago['date'])})." if ago else ""}</p>
 <p lang="mr">{escape(r.get('name_mr') or name)}: {date_mr(last['date'])} रोजीच्या उपग्रह छायाचित्रानुसार {last['hyacinth_pct']:.1f}% पाण्यावर जलपर्णी. <a href="../?river={r['id']}&amp;lang=mr">मराठीत पाहा</a></p>
 <p><a class="btn" href="../?river={r['id']}">Open the live map</a> <a class="btn" href="../download/{r['id']}.zip" download>Download the data (ZIP)</a> <a class="btn" href="../report.html?river={r['id']}">Monthly report</a></p>
+<p class="credits">Data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit River Watch, RIG Consultancy. The map file and stretch list are ODbL, © OpenStreetMap contributors.</p>
 <img src="../preview/{r['id']}.png" alt="Weed cover on {escape(name)} over the last 12 months" width="1200" height="630" style="width:100%;height:auto;border-radius:8px">
 <h2>Where it is worst now</h2>
 {rows_html(["Place", "Weed cover", "Image"], [[escape(stretch_label(p, kind)), pct(p['hyacinth_pct']), nice_date(p['date'])] for p in worst])}
@@ -290,7 +294,7 @@ def body_page(d, ward_pages):
           "description": desc, "url": f"{SITE}places/{r['id']}.html", "identifier": f"https://doi.org/{DOI}",
           "creator": {"@type": "Organization", "name": "RIG Consultancy"}, "dateModified": d["latest_date"],
           "temporalCoverage": f"{s[0]['date']}/{last['date']}", "isAccessibleForFree": True,
-          "license": "https://github.com/rig-consultancy/river-watch/blob/main/LICENSE",
+          "license": "https://creativecommons.org/licenses/by/4.0/",
           "variableMeasured": "Share of the water surface covered by floating vegetation, %",
           "distribution": {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": f"{SITE}download/{r['id']}.zip"}}
     return page(f"{r['id']}.html", f"Water hyacinth on {name}: {last['hyacinth_pct']:.1f}% covered | River Watch", desc, body, f"{r['id']}.png", ld)

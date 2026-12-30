@@ -288,6 +288,8 @@ def test_place_pages_downloads_and_pictures(tmp_path, monkeypatch):
             files = {n.split("/")[-1]: z.read(n).decode() for n in z.namelist()}
         guide = files.pop("README.txt")
         columns = guide.split("COLUMNS")[1]
+        ccby, odbl = guide.split("TERMS")[1].split("Open Database License")[0].rsplit("\n", 2)[0], guide.split("TERMS")[1]
+        assert "CC BY 4.0" in ccby and all(f in odbl for f in files)  # every file has its licence stated
         for name, text in files.items():
             assert name in guide
             if name.endswith(".csv"):
