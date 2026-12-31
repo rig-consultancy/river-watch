@@ -5,64 +5,64 @@
    "name": "Mula-Mutha (Pune)",
    "name_mr": "मुळा-मुठा (पुणे)",
    "kind": "river",
-   "latest_date": "2026-12-29",
-   "version": "69c7eb38e7a7"
+   "latest_date": "2026-12-31",
+   "version": "a2753e35c372"
   },
   {
    "id": "pawana-pcmc",
    "name": "Pawana (Pimpri-Chinchwad)",
    "name_mr": "पवना (पिंपरी-चिंचवड)",
    "kind": "river",
-   "latest_date": "2026-12-29",
-   "version": "dd0b31327633"
+   "latest_date": "2026-12-31",
+   "version": "54a41819eb97"
   },
   {
    "id": "indrayani-pcmc",
    "name": "Indrayani (Dehu-Alandi)",
    "name_mr": "इंद्रायणी (देहू-आळंदी)",
    "kind": "river",
-   "latest_date": "2026-12-29",
-   "version": "822fce108111"
+   "latest_date": "2026-12-31",
+   "version": "f53003b37de9"
   },
   {
    "id": "mula-upstream",
    "name": "Mula (upstream of Pune)",
    "name_mr": "मुळा (पुण्याच्या वरच्या भागात)",
    "kind": "river",
-   "latest_date": "2026-12-29",
-   "version": "5a00c23ea916"
+   "latest_date": "2026-12-31",
+   "version": "7677578f7d59"
   },
   {
    "id": "bhima-daund",
    "name": "Bhima (near Daund)",
    "name_mr": "भीमा (दौंडजवळ)",
    "kind": "river",
-   "latest_date": "2026-12-29",
-   "version": "892f72280b49"
+   "latest_date": "2026-12-31",
+   "version": "322eca8cd628"
   },
   {
    "id": "khadakwasla-reservoir",
    "name": "Khadakwasla Reservoir",
    "name_mr": "खडकवासला जलाशय",
    "kind": "lake",
-   "latest_date": "2026-12-29",
-   "version": "bde06890a7f3"
+   "latest_date": "2026-12-31",
+   "version": "1e696ce1b52f"
   },
   {
    "id": "pashan-lake",
    "name": "Pashan Lake",
    "name_mr": "पाषाण तलाव",
    "kind": "lake",
-   "latest_date": "2026-12-29",
-   "version": "e5ecaa4119e9"
+   "latest_date": "2026-12-31",
+   "version": "7cb971ce7fbe"
   },
   {
    "id": "katraj-lakes",
    "name": "Katraj Lakes",
    "name_mr": "कात्रज तलाव",
    "kind": "lake",
-   "latest_date": "2026-12-29",
-   "version": "e937c02d185f"
+   "latest_date": "2026-12-31",
+   "version": "33757cff94be"
   }
  ]
 }
